@@ -1,0 +1,2436 @@
+<!DOCTYPE html>
+<html lang="de" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tageszentrale" />
+  <meta name="theme-color" id="meta-theme-color" content="#DCD8F6" />
+  <title>Tageszentrale</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', '"Helvetica Neue"', 'sans-serif'],
+          },
+          colors: {
+            ios: {
+              accent: '#5856D6',
+              accentDark: '#6E6CF5',
+              red: '#FF3B30',
+              redDark: '#FF453A',
+              gray: '#8E8E93',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-base: #DCD8F6;
+      --glass-bg: rgba(255, 255, 255, 0.88);
+      --glass-bg-strong: rgba(255, 255, 255, 0.95);
+      --glass-well: rgba(88, 86, 214, 0.12);
+      --glass-header: rgba(220, 216, 246, 0.78);
+      --glass-border: rgba(255, 255, 255, 1);
+      --glass-border-outer: rgba(88, 86, 214, 0.22);
+      --glass-well-border: rgba(88, 86, 214, 0.20);
+      --glass-shadow:
+        0 16px 36px -8px rgba(56, 52, 148, 0.18),
+        0 2px 8px rgba(56, 52, 148, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 1),
+        inset 0 -0.5px 0 rgba(88, 86, 214, 0.10);
+      --glass-well-shadow:
+        inset 0 1px 2px rgba(56, 52, 148, 0.06),
+        0 1px 0 rgba(255, 255, 255, 0.92);
+      --surface-control: rgba(88, 86, 214, 0.13);
+      --surface-control-hover: rgba(88, 86, 214, 0.21);
+      --separator: rgba(88, 86, 214, 0.16);
+      --accent: #5856D6;
+    }
+
+    html.dark {
+      --bg-base: #0D0A1F;
+      --glass-bg: rgba(34, 29, 68, 0.82);
+      --glass-bg-strong: rgba(38, 33, 76, 0.93);
+      --glass-well: rgba(110, 108, 245, 0.22);
+      --glass-header: rgba(13, 10, 31, 0.78);
+      --glass-border: rgba(185, 182, 255, 0.34);
+      --glass-border-outer: rgba(152, 148, 255, 0.32);
+      --glass-well-border: rgba(168, 165, 255, 0.26);
+      --glass-shadow:
+        0 20px 46px -10px rgba(4, 2, 14, 0.88),
+        0 2px 12px rgba(88, 86, 214, 0.18),
+        inset 0 1px 0 rgba(205, 202, 255, 0.32),
+        inset 0 -0.5px 0 rgba(130, 128, 255, 0.14);
+      --glass-well-shadow:
+        inset 0 1px 0 rgba(205, 202, 255, 0.22),
+        0 4px 14px rgba(4, 2, 14, 0.36);
+      --surface-control: rgba(125, 122, 255, 0.20);
+      --surface-control-hover: rgba(125, 122, 255, 0.30);
+      --separator: rgba(165, 162, 255, 0.20);
+      --accent: #6E6CF5;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background-color: var(--bg-base);
+      transition: background-color 0.35s ease, color 0.35s ease;
+      overscroll-behavior-y: none;
+    }
+
+    /* Sanfter lila Licht-Hintergrund für echte Liquid-Glass-Tiefe */
+    .ambient-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(92% 62% at 14% -8%, rgba(88, 86, 214, 0.34) 0%, transparent 64%),
+        radial-gradient(76% 56% at 92% 18%, rgba(130, 125, 255, 0.28) 0%, transparent 62%),
+        radial-gradient(88% 60% at 50% 106%, rgba(88, 86, 214, 0.26) 0%, transparent 66%),
+        var(--bg-base);
+      transition: background 0.45s ease;
+    }
+
+    html.dark .ambient-canvas {
+      background:
+        radial-gradient(88% 58% at 16% -10%, rgba(110, 108, 245, 0.42) 0%, transparent 65%),
+        radial-gradient(74% 52% at 92% 20%, rgba(88, 86, 214, 0.32) 0%, transparent 62%),
+        radial-gradient(86% 56% at 50% 106%, rgba(142, 120, 255, 0.24) 0%, transparent 65%),
+        var(--bg-base);
+    }
+
+    /* Echtes iOS 26 Liquid Glass Material */
+    .ios-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(32px) saturate(195%);
+      -webkit-backdrop-filter: blur(32px) saturate(195%);
+      border: 1px solid var(--glass-border-outer);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .ios-glass-well {
+      background: var(--glass-well);
+      border: 1px solid var(--glass-well-border);
+      box-shadow: var(--glass-well-shadow);
+      transition: background-color 0.25s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ios-header {
+      background: var(--glass-header);
+      backdrop-filter: blur(32px) saturate(195%);
+      -webkit-backdrop-filter: blur(32px) saturate(195%);
+      border-bottom: 0.5px solid var(--separator);
+    }
+
+    .ios-control {
+      background: var(--surface-control);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    html.dark .ios-control {
+      box-shadow: inset 0 0.5px 0 rgba(190, 188, 255, 0.16);
+    }
+
+    .ios-control:hover {
+      background: var(--surface-control-hover);
+    }
+
+    .ios-divider {
+      border-color: var(--separator);
+    }
+
+    /* Schwebende iOS 26 Liquid-Glass Tab-Leiste */
+    .ios-tabbar {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(40px) saturate(220%);
+      -webkit-backdrop-filter: blur(40px) saturate(220%);
+      border: 1px solid rgba(88, 86, 214, 0.22);
+      box-shadow:
+        0 18px 42px -6px rgba(56, 52, 148, 0.22),
+        0 4px 12px rgba(56, 52, 148, 0.10),
+        inset 0 1.5px 0 rgba(255, 255, 255, 1),
+        inset 0 -1px 0 rgba(88, 86, 214, 0.08);
+    }
+
+    html.dark .ios-tabbar {
+      background: rgba(34, 29, 68, 0.78);
+      border: 1px solid rgba(165, 162, 255, 0.30);
+      box-shadow:
+        0 22px 50px -6px rgba(4, 2, 14, 0.90),
+        0 4px 16px rgba(88, 86, 214, 0.22),
+        inset 0 1.5px 0 rgba(205, 202, 255, 0.32),
+        inset 0 -1px 0 rgba(130, 128, 255, 0.12);
+    }
+
+    html.dark .ios-tabbar {
+      background: rgba(29, 27, 48, 0.72);
+      border: 1px solid rgba(155, 153, 255, 0.22);
+      box-shadow:
+        0 22px 50px -6px rgba(0, 0, 0, 0.88),
+        0 4px 14px rgba(0, 0, 0, 0.55),
+        inset 0 1.5px 0 rgba(190, 188, 255, 0.26),
+        inset 0 -1px 0 rgba(130, 128, 255, 0.08);
+    }
+
+    /* Gleitende Liquid-Glass Pille in der Tab-Leiste */
+    #tab-glass-pill {
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      left: 6px;
+      width: calc((100% - 12px) / 4);
+      border-radius: 9999px;
+      background: rgba(88, 86, 214, 0.13);
+      box-shadow:
+        0 4px 14px rgba(88, 86, 214, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85),
+        inset 0 -0.5px 0 rgba(88, 86, 214, 0.12);
+      transform: translateX(calc(var(--tab-index, 0) * 100%));
+      transition: transform 0.42s cubic-bezier(0.32, 1.12, 0.42, 1), background-color 0.25s ease;
+      pointer-events: none;
+    }
+
+    html.dark #tab-glass-pill {
+      background: rgba(110, 108, 245, 0.28);
+      box-shadow:
+        0 4px 16px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(205, 203, 255, 0.34),
+        inset 0 -0.5px 0 rgba(110, 108, 245, 0.16);
+    }
+
+    /* Gleitende Pille für Segmented Controls */
+    .seg-pill {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow:
+        0 2px 8px rgba(56, 52, 148, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+      transition: transform 0.36s cubic-bezier(0.32, 1.1, 0.42, 1);
+      pointer-events: none;
+    }
+
+    html.dark .seg-pill {
+      background: rgba(110, 108, 245, 0.30);
+      box-shadow:
+        0 2px 10px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(205, 203, 255, 0.28);
+    }
+
+    /* Flüssige Apple-Sheet Übergänge */
+    .ios-modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ios-modal-backdrop.sheet-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .ios-sheet-panel {
+      transform: translateY(28px) scale(0.97);
+      opacity: 0;
+      transition:
+        transform 0.36s cubic-bezier(0.22, 1.06, 0.36, 1),
+        opacity 0.24s ease;
+    }
+
+    .ios-modal-backdrop.sheet-open .ios-sheet-panel {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .ios-sheet-glass {
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(42px) saturate(210%);
+      -webkit-backdrop-filter: blur(42px) saturate(210%);
+      border: 1px solid var(--glass-border-outer);
+      box-shadow:
+        0 24px 60px rgba(24, 20, 68, 0.24),
+        inset 0 1px 0 var(--glass-border);
+    }
+
+    html.dark .ios-sheet-glass {
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.88),
+        inset 0 1px 0 rgba(190, 188, 255, 0.22);
+    }
+
+    /* Apple Spring Tap Feedback */
+    .ios-tap {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, background-color 0.22s ease;
+    }
+
+    .ios-tap:active {
+      transform: scale(0.96);
+      opacity: 0.8;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .safe-top {
+      padding-top: max(14px, env(safe-area-inset-top));
+    }
+
+    .safe-bottom-bar {
+      bottom: max(18px, env(safe-area-inset-bottom));
+    }
+
+    @keyframes viewFluidIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.988);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .view-animate {
+      animation: viewFluidIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    input[type="time"],
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    /* Versteckt das klobige Browser-Uhr-Symbol für nativen Apple-Look */
+    input[type="time"]::-webkit-calendar-picker-indicator {
+      opacity: 0;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .time-input-wrap {
+      position: relative;
+    }
+  </style>
+</head>
+<body class="text-black dark:text-white min-h-screen pb-32 selection:bg-[#5856D6]/20">
+
+  <!-- Atmosphärischer Hintergrund für echte Glas-Lichtbrechung -->
+  <div class="ambient-canvas" aria-hidden="true"></div>
+
+  <!-- Versteckter File-Input für .ics Import -->
+  <input type="file" id="ics-file-input" accept=".ics,text/calendar" class="hidden" onchange="handleICSImport(event)" />
+
+  <!-- Minimaler iOS Dynamic-Island Toast -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] transform -translate-y-24 opacity-0 transition-all duration-300 pointer-events-none w-max max-w-[88vw]">
+    <div class="bg-[#18162C]/92 dark:bg-white/94 text-white dark:text-black backdrop-blur-2xl px-4 py-2.5 rounded-full shadow-2xl border border-white/15 dark:border-black/10 flex items-center gap-2 text-[13px] font-medium tracking-tight">
+      <span id="toast-dot" class="w-1.5 h-1.5 rounded-full bg-[#6E6CF5] shrink-0"></span>
+      <span id="toast-msg" class="truncate">Gespeichert</span>
+    </div>
+  </div>
+
+  <!-- Sticky Liquid-Glass Navigation Bar -->
+  <header class="sticky top-0 z-30 safe-top ios-header">
+    <div class="max-w-xl mx-auto px-5 pb-3.5 pt-1">
+      <!-- Top Row -->
+      <div class="flex items-end justify-between gap-3">
+        <div>
+          <p id="current-date-label" class="text-[12px] font-semibold uppercase tracking-[0.07em] text-[#5856D6]/80 dark:text-[#A5A3FF]/85 mb-0.5">Montag</p>
+          <h1 id="header-view-title" class="text-[33px] font-bold tracking-[-0.035em] leading-none text-black dark:text-white">Heute</h1>
+        </div>
+
+        <div class="flex items-center gap-2 pb-0.5">
+          <button type="button" id="theme-toggle" onclick="toggleDarkMode()" aria-label="Erscheinungsbild wechseln" class="ios-tap w-9 h-9 rounded-full ios-control flex items-center justify-center text-black/80 dark:text-white/85">
+            <svg id="icon-sun" class="w-[17px] h-[17px] hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1.5m0 15V21m9-9h-1.5M4.5 12H3m15.364 6.364l-1.06-1.06M6.697 6.697l-1.06-1.06m12.728 0l-1.06 1.06M6.697 17.303l-1.06 1.06M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            <svg id="icon-moon" class="w-[17px] h-[17px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          </button>
+
+          <button type="button" onclick="openActionsSheet()" aria-label="Optionen" class="ios-tap w-9 h-9 rounded-full ios-control flex items-center justify-center text-black/80 dark:text-white/85">
+            <svg class="w-[18px] h-[18px]" fill="currentColor" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Wochenstreifen -->
+      <div id="day-tabs-wrapper" class="pt-3.5">
+        <nav id="day-tabs" class="grid grid-cols-7 gap-1"></nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hauptinhalt -->
+  <main class="max-w-xl mx-auto px-4 sm:px-5 pt-5">
+
+    <!-- ========================================== -->
+    <!-- TAB 1: HEUTE                               -->
+    <!-- ========================================== -->
+    <div id="view-today" class="tab-view space-y-6">
+
+      <!-- Schnellblick (2 Liquid-Glass Widgets) -->
+      <div class="grid grid-cols-2 gap-3.5">
+        <button type="button" onclick="switchMainTab('train')" class="ios-tap ios-card rounded-[28px] p-4 sm:p-5 text-left group">
+          <div class="flex items-center justify-between text-[#5856D6]/80 dark:text-[#A5A3FF]/85 mb-3">
+            <div class="flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h8m-8 4h8m-4 4v3m-4 0h8a2 2 0 002-2V6a2 2 0 00-2-2H8a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+              <span class="text-[12px] font-medium">Hinfahrt</span>
+            </div>
+            <svg class="w-3.5 h-3.5 opacity-50 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </div>
+          <div id="quick-train-out" class="text-[28px] font-semibold tracking-[-0.03em] tabular-nums leading-none text-black dark:text-white">--:--</div>
+          <p id="quick-train-out-sub" class="text-[12px] text-[#8E8E93] mt-2 truncate">Kein Zug geplant</p>
+        </button>
+
+        <button type="button" onclick="switchMainTab('uni')" class="ios-tap ios-card rounded-[28px] p-4 sm:p-5 text-left group">
+          <div class="flex items-center justify-between text-[#5856D6]/80 dark:text-[#A5A3FF]/85 mb-3">
+            <div class="flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+              <span class="text-[12px] font-medium">Uni</span>
+            </div>
+            <svg class="w-3.5 h-3.5 opacity-50 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </div>
+          <div id="quick-uni-main" class="text-[28px] font-semibold tracking-[-0.03em] tabular-nums leading-none text-black dark:text-white">Frei</div>
+          <p id="quick-uni-sub" class="text-[12px] text-[#8E8E93] mt-2 truncate">Keine Vorlesungen</p>
+        </button>
+      </div>
+
+      <!-- Sektion: Schlaf & Routine (Liquid Glass Bento) -->
+      <section>
+        <div class="flex items-center justify-between px-3 mb-2.5">
+          <h2 class="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#5856D6]/75 dark:text-[#A5A3FF]/80">Schlaf & Routine</h2>
+          <button type="button" onclick="autoCalculateSleep()" class="ios-tap text-[13px] font-medium text-[#5856D6] dark:text-[#8E8CFF]">
+            Automatisch
+          </button>
+        </div>
+
+        <div class="ios-card rounded-[28px] p-2.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <!-- Aufstehen -->
+            <div class="ios-glass-well rounded-[21px] p-3.5">
+              <label for="wake-time" class="flex items-center gap-1.5 text-[12px] font-medium text-[#5856D6]/80 dark:text-[#B4B2FF]/85 mb-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1.5m0 15V21m9-9h-1.5M4.5 12H3m15.364 6.364l-1.06-1.06M6.697 6.697l-1.06-1.06m12.728 0l-1.06 1.06M6.697 17.303l-1.06 1.06M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                <span>Aufstehen</span>
+              </label>
+              <div class="time-input-wrap">
+                <input type="time" id="wake-time" onchange="saveRoutine('wake')" class="w-full text-[25px] font-semibold tracking-[-0.03em] tabular-nums bg-transparent text-black dark:text-white focus:outline-none" />
+              </div>
+              <p id="morning-buffer-info" class="text-[11px] text-[#8E8E93] mt-1 leading-snug">40 Min. vor Losgehen</p>
+            </div>
+
+            <!-- Losgehen -->
+            <div class="ios-glass-well rounded-[21px] p-3.5">
+              <div class="flex items-center gap-1.5 text-[12px] font-medium text-[#5856D6]/80 dark:text-[#B4B2FF]/85 mb-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                <span>Losgehen</span>
+              </div>
+              <div id="leave-time-display" class="text-[25px] font-semibold tracking-[-0.03em] tabular-nums text-black dark:text-white leading-[36px]">--:--</div>
+              <p id="leave-time-info" class="text-[11px] text-[#8E8E93] mt-1 leading-snug">10 Min. vor Zug</p>
+            </div>
+
+            <!-- Handy weg -->
+            <div class="ios-glass-well rounded-[21px] p-3.5">
+              <label for="phone-time" class="flex items-center gap-1.5 text-[12px] font-medium text-[#5856D6]/80 dark:text-[#B4B2FF]/85 mb-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                <span>Handy weg</span>
+              </label>
+              <div class="time-input-wrap">
+                <input type="time" id="phone-time" onchange="saveRoutine('evening')" class="w-full text-[25px] font-semibold tracking-[-0.03em] tabular-nums bg-transparent text-black dark:text-white focus:outline-none" />
+              </div>
+              <p id="phone-buffer-info" class="text-[11px] text-[#8E8E93] mt-1 leading-snug">1 Std. vor Schlafen</p>
+            </div>
+
+            <!-- Schlafen -->
+            <div class="ios-glass-well rounded-[21px] p-3.5">
+              <label for="sleep-time" class="flex items-center gap-1.5 text-[12px] font-medium text-[#5856D6]/80 dark:text-[#B4B2FF]/85 mb-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                <span>Schlafen</span>
+              </label>
+              <div class="time-input-wrap">
+                <input type="time" id="sleep-time" onchange="saveRoutine('evening')" class="w-full text-[25px] font-semibold tracking-[-0.03em] tabular-nums bg-transparent text-black dark:text-white focus:outline-none" />
+              </div>
+              <p id="sleep-duration-info" class="text-[11px] text-[#8E8E93] mt-1 leading-snug">7,5 Std. Schlaf</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sektion: Erinnerungen -->
+      <section>
+        <div class="flex items-center justify-between px-3 mb-2.5">
+          <h2 class="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#5856D6]/75 dark:text-[#A5A3FF]/80">Erinnerungen</h2>
+          <span id="todo-count" class="text-[12px] font-medium tabular-nums text-[#8E8E93]">0/0</span>
+        </div>
+
+        <div class="ios-card rounded-[28px] overflow-hidden">
+          <form onsubmit="addTodo(event)" class="flex items-center gap-3 px-4 py-3.5 border-b ios-divider">
+            <button type="submit" aria-label="Hinzufügen" class="ios-tap w-6 h-6 rounded-full bg-[#5856D6] dark:bg-[#6E6CF5] text-white flex items-center justify-center shrink-0 shadow-sm">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/></svg>
+            </button>
+            <input type="text" id="todo-text" required placeholder="Neue Erinnerung" class="flex-1 min-w-0 text-[15px] bg-transparent text-black dark:text-white placeholder:text-[#8E8E93] focus:outline-none" />
+            <div class="time-input-wrap shrink-0">
+              <input type="time" id="todo-time" title="Optionale Uhrzeit" class="w-[64px] text-[13px] font-medium tabular-nums bg-transparent text-[#8E8E93] focus:text-black dark:focus:text-white focus:outline-none text-right" />
+            </div>
+          </form>
+
+          <div id="todo-list" class="divide-y ios-divider"></div>
+        </div>
+      </section>
+
+      <!-- Sektion: Notizen -->
+      <section>
+        <div class="px-3 mb-2.5">
+          <h2 class="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#5856D6]/75 dark:text-[#A5A3FF]/80">Notizen</h2>
+        </div>
+        <div class="ios-card rounded-[28px] p-4 sm:p-5">
+          <textarea id="day-notes" rows="3" oninput="saveNotes()" placeholder="Notizen für diesen Tag..." class="w-full text-[15px] leading-relaxed bg-transparent text-black dark:text-white placeholder:text-[#8E8E93] focus:outline-none resize-none"></textarea>
+        </div>
+      </section>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: ZUG                                 -->
+    <!-- ========================================== -->
+    <div id="view-train" class="tab-view hidden space-y-6">
+
+      <!-- Kopfbereich & Puffer -->
+      <section>
+        <div class="flex items-center justify-between px-3 mb-2.5">
+          <h2 id="train-route-subtitle" class="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#5856D6]/75 dark:text-[#A5A3FF]/80">Rohrbach (Ilm) ↔ München Hbf</h2>
+          <div class="flex items-center gap-3.5">
+            <button type="button" onclick="openTimetableModal()" class="ios-tap text-[13px] font-medium text-[#5856D6] dark:text-[#8E8CFF]">Fahrplan</button>
+            <button type="button" onclick="toggleTrainSettings()" class="ios-tap text-[13px] font-medium text-[#5856D6] dark:text-[#8E8CFF]">Puffer</button>
+          </div>
+        </div>
+
+        <div class="ios-card rounded-[28px] overflow-hidden">
+          <div class="px-4 py-3.5 text-[13px] text-[#8E8E93] leading-relaxed">
+            <span id="train-calc-hint">Automatischer Regelfahrplan (RE 1 / RB 16).</span>
+          </div>
+
+          <div id="train-settings-panel" class="hidden border-t ios-divider divide-y ios-divider">
+            <div class="flex items-center justify-between px-4 py-3.5 gap-3">
+              <label for="train-home-station" class="text-[14px] text-black dark:text-white shrink-0">Startbahnhof</label>
+              <input type="text" id="train-home-station" oninput="saveTrainConfig()" placeholder="Rohrbach (Ilm)" class="w-full text-right text-[14px] text-[#8E8E93] focus:text-black dark:focus:text-white bg-transparent focus:outline-none" />
+            </div>
+            <div class="flex items-center justify-between px-4 py-3.5 gap-3">
+              <label for="train-uni-station" class="text-[14px] text-black dark:text-white shrink-0">Zielbahnhof</label>
+              <input type="text" id="train-uni-station" oninput="saveTrainConfig()" placeholder="München Hbf" class="w-full text-right text-[14px] text-[#8E8E93] focus:text-black dark:focus:text-white bg-transparent focus:outline-none" />
+            </div>
+            <div class="flex items-center justify-between px-4 py-3.5 gap-3">
+              <label for="train-buffer-before" class="text-[14px] text-black dark:text-white shrink-0">Puffer vor Vorlesung (Min.)</label>
+              <input type="number" id="train-buffer-before" min="0" max="120" oninput="saveTrainConfig()" placeholder="5" class="w-20 text-right text-[14px] tabular-nums text-[#8E8E93] focus:text-black dark:focus:text-white bg-transparent focus:outline-none" />
+            </div>
+            <div class="flex items-center justify-between px-4 py-3.5 gap-3">
+              <label for="train-buffer-after" class="text-[14px] text-black dark:text-white shrink-0">Puffer nach Vorlesung (Min.)</label>
+              <input type="number" id="train-buffer-after" min="0" max="120" oninput="saveTrainConfig()" placeholder="15" class="w-20 text-right text-[14px] tabular-nums text-[#8E8E93] focus:text-black dark:focus:text-white bg-transparent focus:outline-none" />
+            </div>
+            <button type="button" onclick="resetDayTrainsToAuto()" class="ios-tap w-full py-3.5 text-center text-[14px] font-medium text-[#5856D6] dark:text-[#8E8CFF]">
+              Optimalen Zug neu berechnen
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Hinfahrt -->
+      <section>
+        <div class="flex items-center justify-between px-3 mb-2.5">
+          <h2 class="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#5856D6]/75 dark:text-[#A5A3FF]/80">Hinfahrt</h2>
+          <div class="flex items-center gap-2 text-[12px] text-[#8E8E93] tabular-nums">
+            <span id="badge-out-target"></span>
+            <span class="opacity-40">·</span>
+            <span id="out-train-status"></span>
+          </div>
+        </div>
+
+        <div class="ios-card rounded-[28px] p-2.5 space-y-2.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="ios-glass-well rounded-[21px] p-3.5">
+              <label for="train-out-dep" class="block text-[11px] font-medium text-[#5856D6]/80 dark:text-[#B4B2FF]/85 mb-1">Abfahrt</label>
+              <div class="time-input-wrap">
+                <input type="time" id="train-out-dep" onchange="saveTrains('out')" class="w-full text-[26px] font-semibold tracking-[-0.03em] tabular-nums bg-transparent text-black dark:text-white focus:outline-none" />
+              </div>
+            </div>
+            <div class="ios-glass-well rounded-[21px] p-3.5">
+              <label for="train-out-arr" class="block text-[11px] font-medium text-[#5856D6]/80 dark:text-[#B4B2FF]/85 mb-1">Ankunft</label>
+              <div class="time-input-wrap">
+                <input type="time" id="train-out-arr" onchange="saveTrains('out')" class="w-full text-[26px] font-semibold tracking-[-0.03em] tabular-nums bg-transparent text-black dark:text-white focus:outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <div class="ios-glass-well rounded-[18px] grid grid-cols-3 divide-x ios-divider">
+            <div class="col-span-2 px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <label for="train-out-line" class="text-[13px] text-[#8E8E93]">Linie</label>
+              <input type="text" id="train-out-line" oninput="saveTrains('out')" placeholder="RE 1" class="w-full text-right text-[14px] font-medium bg-transparent text-black dark:text-white focus:outline-none" />
+            </div>
+            <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <label for="train-out-platform" class="text-[13px] text-[#8E8E93]">Gl.</label>
+              <input type="text" id="train-out-platform" oninput="saveTrains('out')" placeholder="4" class="w-full text-right text-[14px] font-medium tabular-nums bg-transparent text-black dark:text-white focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="btn-out-prev" onclick="stepTrain('out', -1)" class="ios-tap ios-control rounded-full py-2.5 text-[13px] font-medium text-black/85 dark:text-white/90 disabled:opacity-30 disabled:pointer-events-none">
+              ← Früher
+            </button>
+            <button type="button" id="btn-out-next" onclick="stepTrain('out', 1)" class="ios-tap ios-control rounded-full py-2.5 text-[13px] font-medium text-black/85 dark:text-white/90 disabled:opacity-30 disabled:pointer-events-none">
+              Später →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Rückfahrt -->
+      <section>
+        <div class="flex items-center justify-between px-3 mb-2.5">
+          <h2 class="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#5856D6]/75 dark:text-[#A5A3FF]/80">Rückfahrt</h2>
+          <div class="flex items-center gap-2 text-[12px] text-[#8E8E93] tabular-nums">
+            <span id="badge-back-target"></span>
+            <span class="opacity-40">·</span>
+            <span id="back-train-status"></span>
+          </div>
+        </div>
+
+        <div class="ios-card rounded-[28px] p-2.5 space-y-2.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="ios-glass-well rounded-[21px] p-3.5">
+              <label for="train-back-dep" class="block text-[11px] font-medium text-[#5856D6]/80 dark:text-[#B4B2FF]/85 mb-1">Abfahrt</label>
+              <div class="time-input-wrap">
+                <input type="time" id="train-back-dep" onchange="saveTrains('back')" class="w-full text-[26px] font-semibold tracking-[-0.03em] tabular-nums bg-transparent text-black dark:text-white focus:outline-none" />
+              </div>
+            </div>
+            <div class="ios-glass-well rounded-[21px] p-3.5">
+              <label for="train-back-arr" class="block text-[11px] font-medium text-[#5856D6]/80 dark:text-[#B4B2FF]/85 mb-1">Ankunft</label>
+              <div class="time-input-wrap">
+                <input type="time" id="train-back-arr" onchange="saveTrains('back')" class="w-full text-[26px] font-semibold tracking-[-0.03em] tabular-nums bg-transparent text-black dark:text-white focus:outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <div class="ios-glass-well rounded-[18px] grid grid-cols-3 divide-x ios-divider">
+            <div class="col-span-2 px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <label for="train-back-line" class="text-[13px] text-[#8E8E93]">Linie</label>
+              <input type="text" id="train-back-line" oninput="saveTrains('back')" placeholder="RE 1" class="w-full text-right text-[14px] font-medium bg-transparent text-black dark:text-white focus:outline-none" />
+            </div>
+            <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <label for="train-back-platform" class="text-[13px] text-[#8E8E93]">Gl.</label>
+              <input type="text" id="train-back-platform" oninput="saveTrains('back')" placeholder="21" class="w-full text-right text-[14px] font-medium tabular-nums bg-transparent text-black dark:text-white focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="btn-back-prev" onclick="stepTrain('back', -1)" class="ios-tap ios-control rounded-full py-2.5 text-[13px] font-medium text-black/85 dark:text-white/90 disabled:opacity-30 disabled:pointer-events-none">
+              ← Früher
+            </button>
+            <button type="button" id="btn-back-next" onclick="stepTrain('back', 1)" class="ios-tap ios-control rounded-full py-2.5 text-[13px] font-medium text-black/85 dark:text-white/90 disabled:opacity-30 disabled:pointer-events-none">
+              Später →
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: UNI                                 -->
+    <!-- ========================================== -->
+    <div id="view-uni" class="tab-view hidden space-y-5">
+      <section>
+        <div class="flex items-center justify-between px-3 mb-2.5">
+          <div class="flex items-center gap-2">
+            <h2 class="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#5856D6]/75 dark:text-[#A5A3FF]/80">Stundenplan</h2>
+            <span id="lecture-count" class="text-[12px] font-medium tabular-nums text-[#8E8E93]">0</span>
+          </div>
+
+          <div class="flex items-center gap-3.5">
+            <button type="button" onclick="openPasteScheduleModal()" class="ios-tap text-[13px] font-medium text-[#5856D6] dark:text-[#8E8CFF]">Import</button>
+            <button type="button" onclick="toggleAddLectureForm()" id="btn-toggle-lec-form" class="ios-tap text-[13px] font-medium text-[#5856D6] dark:text-[#8E8CFF]">Hinzufügen</button>
+          </div>
+        </div>
+
+        <!-- Ausklappbares Formular -->
+        <form id="add-lecture-form" onsubmit="addLecture(event)" class="hidden ios-card rounded-[28px] overflow-hidden divide-y ios-divider mb-4">
+          <div class="grid grid-cols-2 divide-x ios-divider">
+            <div class="px-4 py-3.5">
+              <label for="lec-start" class="block text-[11px] text-[#8E8E93] mb-0.5">Beginn</label>
+              <div class="time-input-wrap">
+                <input type="time" id="lec-start" required class="w-full text-[17px] font-semibold tabular-nums bg-transparent text-black dark:text-white focus:outline-none" />
+              </div>
+            </div>
+            <div class="px-4 py-3.5">
+              <label for="lec-end" class="block text-[11px] text-[#8E8E93] mb-0.5">Ende</label>
+              <div class="time-input-wrap">
+                <input type="time" id="lec-end" required class="w-full text-[17px] font-semibold tabular-nums bg-transparent text-black dark:text-white focus:outline-none" />
+              </div>
+            </div>
+          </div>
+          <div class="px-4 py-3.5">
+            <input type="text" id="lec-title" required placeholder="Titel der Vorlesung" class="w-full text-[15px] bg-transparent text-black dark:text-white placeholder:text-[#8E8E93] focus:outline-none" />
+          </div>
+          <div class="px-4 py-3.5">
+            <input type="text" id="lec-room" placeholder="Hörsaal / Raum (optional)" class="w-full text-[15px] bg-transparent text-black dark:text-white placeholder:text-[#8E8E93] focus:outline-none" />
+          </div>
+          <button type="submit" class="ios-tap w-full py-3.5 text-[15px] font-semibold text-[#5856D6] dark:text-[#8E8CFF]">
+            Speichern
+          </button>
+        </form>
+
+        <!-- Apple Kalender Gruppenliste -->
+        <div id="lecture-list" class="ios-card rounded-[28px] overflow-hidden divide-y ios-divider"></div>
+      </section>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 4: NEWS                                -->
+    <!-- ========================================== -->
+    <div id="view-news" class="tab-view hidden space-y-4">
+      <!-- Flüssiges Segmented Control -->
+      <div class="flex items-center gap-2.5">
+        <div class="relative flex-1 grid grid-cols-3 p-[3px] rounded-full ios-control">
+          <div id="news-seg-pill" class="seg-pill" style="width: calc((100% - 6px) / 3); transform: translateX(0%);"></div>
+          <button type="button" data-news-src="tagesschau" onclick="selectNewsSource('tagesschau')" class="news-seg-btn relative z-10 py-1.5 rounded-full text-[13px] font-medium transition-colors">Tagesschau</button>
+          <button type="button" data-news-src="heise" onclick="selectNewsSource('heise')" class="news-seg-btn relative z-10 py-1.5 rounded-full text-[13px] font-medium transition-colors">heise</button>
+          <button type="button" data-news-src="golem" onclick="selectNewsSource('golem')" class="news-seg-btn relative z-10 py-1.5 rounded-full text-[13px] font-medium transition-colors">Golem</button>
+        </div>
+        <button type="button" onclick="loadDailyNews()" aria-label="Aktualisieren" class="ios-tap w-9 h-9 rounded-full ios-control flex items-center justify-center text-black/75 dark:text-white/80 shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        </button>
+      </div>
+
+      <div id="news-list" class="ios-card rounded-[28px] overflow-hidden divide-y ios-divider"></div>
+    </div>
+
+  </main>
+
+  <!-- ========================================== -->
+  <!-- SCHWEBENDE iOS 26 LIQUID-GLASS TAB-LEISTE  -->
+  <!-- ========================================== -->
+  <nav aria-label="Hauptnavigation" class="fixed left-1/2 -translate-x-1/2 safe-bottom-bar z-40 w-[calc(100%-36px)] max-w-[368px]">
+    <div id="ios-tabbar-shell" class="ios-tabbar relative rounded-full p-1.5 grid grid-cols-4">
+      <!-- Flüssig gleitende Glas-Pille -->
+      <div id="tab-glass-pill" aria-hidden="true"></div>
+
+      <button type="button" data-tab="today" onclick="switchMainTab('today')" class="ios-tab-btn relative z-10 ios-tap flex flex-col items-center justify-center py-2 rounded-full transition-colors">
+        <svg class="w-[21px] h-[21px] mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1.5m0 15V21m9-9h-1.5M4.5 12H3m15.364 6.364l-1.06-1.06M6.697 6.697l-1.06-1.06m12.728 0l-1.06 1.06M6.697 17.303l-1.06 1.06M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        <span class="text-[10px] font-medium tracking-tight">Heute</span>
+      </button>
+
+      <button type="button" data-tab="train" onclick="switchMainTab('train')" class="ios-tab-btn relative z-10 ios-tap flex flex-col items-center justify-center py-2 rounded-full transition-colors">
+        <svg class="w-[21px] h-[21px] mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h8m-8 4h8m-4 4v3m-4 0h8a2 2 0 002-2V6a2 2 0 00-2-2H8a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+        <span class="text-[10px] font-medium tracking-tight">Zug</span>
+      </button>
+
+      <button type="button" data-tab="uni" onclick="switchMainTab('uni')" class="ios-tab-btn relative z-10 ios-tap flex flex-col items-center justify-center py-2 rounded-full transition-colors">
+        <svg class="w-[21px] h-[21px] mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        <span class="text-[10px] font-medium tracking-tight">Uni</span>
+      </button>
+
+      <button type="button" data-tab="news" onclick="switchMainTab('news')" class="ios-tab-btn relative z-10 ios-tap flex flex-col items-center justify-center py-2 rounded-full transition-colors">
+        <svg class="w-[21px] h-[21px] mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+        <span class="text-[10px] font-medium tracking-tight">News</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ========================================== -->
+  <!-- FLÜSSIGE iOS LIQUID-GLASS SHEETS & DIALOGE -->
+  <!-- ========================================== -->
+
+  <!-- iOS Action Sheet (••• Menü) -->
+  <div id="actions-sheet" onclick="if(event.target === this) closeActionsSheet()" class="ios-modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/35 backdrop-blur-md p-3.5 sm:p-4">
+    <div class="ios-sheet-panel w-full max-w-sm space-y-2.5 pb-[env(safe-area-inset-bottom)]">
+      <div class="ios-sheet-glass rounded-[24px] overflow-hidden divide-y ios-divider">
+        <button type="button" onclick="closeActionsSheet(); openPasteScheduleModal();" class="w-full py-3.5 px-4 text-center text-[17px] text-[#5856D6] dark:text-[#8E8CFF] active:bg-black/5 dark:active:bg-white/5 transition">
+          Stundenplan einfügen (CSV)
+        </button>
+        <button type="button" onclick="closeActionsSheet(); document.getElementById('ics-file-input').click();" class="w-full py-3.5 px-4 text-center text-[17px] text-[#5856D6] dark:text-[#8E8CFF] active:bg-black/5 dark:active:bg-white/5 transition">
+          .ics Datei importieren
+        </button>
+        <button type="button" onclick="closeActionsSheet(); openCopyDayModal();" class="w-full py-3.5 px-4 text-center text-[17px] text-[#5856D6] dark:text-[#8E8CFF] active:bg-black/5 dark:active:bg-white/5 transition">
+          Plan von anderem Tag kopieren
+        </button>
+        <button type="button" onclick="closeActionsSheet(); confirmClearDay();" class="w-full py-3.5 px-4 text-center text-[17px] text-[#FF3B30] dark:text-[#FF453A] active:bg-black/5 dark:active:bg-white/5 transition">
+          Aktuellen Tag leeren
+        </button>
+      </div>
+      <button type="button" onclick="closeActionsSheet()" class="ios-tap w-full py-3.5 rounded-[22px] ios-sheet-glass text-[17px] font-semibold text-[#5856D6] dark:text-[#8E8CFF]">
+        Abbrechen
+      </button>
+    </div>
+  </div>
+
+  <!-- Nativer iOS Alert Dialog -->
+  <div id="confirm-modal" class="ios-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-md p-6">
+    <div class="ios-sheet-panel ios-sheet-glass rounded-[24px] max-w-[280px] w-full overflow-hidden text-center">
+      <div class="px-5 pt-5 pb-4">
+        <h3 id="modal-title" class="text-[17px] font-semibold text-black dark:text-white mb-1">Tag leeren?</h3>
+        <p id="modal-desc" class="text-[13px] text-[#8E8E93] leading-snug">Alle Einträge für diesen Tag werden zurückgesetzt.</p>
+      </div>
+      <div class="grid grid-cols-2 border-t ios-divider divide-x ios-divider">
+        <button type="button" id="modal-cancel" class="py-3 text-[17px] text-[#5856D6] dark:text-[#8E8CFF] active:bg-black/5 dark:active:bg-white/5">Abbrechen</button>
+        <button type="button" id="modal-confirm" class="py-3 text-[17px] font-semibold text-[#FF3B30] dark:text-[#FF453A] active:bg-black/5 dark:active:bg-white/5">Leeren</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sheet: Tag kopieren -->
+  <div id="copy-modal" onclick="if(event.target === this) closeCopyDayModal()" class="ios-modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-md p-3.5 sm:p-4">
+    <div class="ios-sheet-panel ios-sheet-glass rounded-[30px] max-w-sm w-full p-5 pb-6">
+      <div class="w-9 h-1 rounded-full bg-black/15 dark:bg-white/25 mx-auto mb-4 sm:hidden"></div>
+      <h3 class="text-[17px] font-semibold text-black dark:text-white mb-1">Plan übernehmen</h3>
+      <p class="text-[13px] text-[#8E8E93] mb-4">Quelltag wählen für <span id="copy-target-name" class="text-black dark:text-white font-medium"></span>:</p>
+      <div id="copy-day-options" class="grid grid-cols-2 gap-2 mb-4"></div>
+      <button type="button" onclick="closeCopyDayModal()" class="ios-tap w-full py-3 rounded-full ios-control text-[15px] font-medium text-black dark:text-white">Abbrechen</button>
+    </div>
+  </div>
+
+  <!-- Sheet: Stundenplan einfügen -->
+  <div id="paste-schedule-modal" onclick="if(event.target === this) closePasteScheduleModal()" class="ios-modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-md p-3.5 sm:p-4">
+    <div class="ios-sheet-panel ios-sheet-glass rounded-[30px] max-w-lg w-full p-5 pb-6">
+      <div class="w-9 h-1 rounded-full bg-black/15 dark:bg-white/25 mx-auto mb-3 sm:hidden"></div>
+      <div class="flex items-center justify-between mb-1">
+        <h3 class="text-[17px] font-semibold text-black dark:text-white">Stundenplan einfügen</h3>
+        <button type="button" onclick="closePasteScheduleModal()" class="text-[15px] font-medium text-[#5856D6] dark:text-[#8E8CFF]">Schließen</button>
+      </div>
+      <p class="text-[13px] text-[#8E8E93] mb-3">TUMonline → Exportieren → CSV kopieren und hier einsetzen.</p>
+      <textarea id="paste-schedule-input" rows="6" placeholder="CSV- oder Kalender-Text..." class="w-full text-[12px] font-mono ios-control rounded-[18px] p-3.5 text-black dark:text-white placeholder:text-[#8E8E93] focus:outline-none mb-3.5"></textarea>
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" onclick="pasteFromClipboardToSchedule()" class="ios-tap px-4 py-2.5 rounded-full text-[13px] font-medium ios-control text-black dark:text-white">
+          Aus Zwischenablage
+        </button>
+        <button type="button" onclick="processPastedSchedule()" class="ios-tap px-5 py-2.5 rounded-full text-[14px] font-semibold bg-[#5856D6] dark:bg-[#6E6CF5] text-white shadow-sm">
+          Importieren
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sheet: Regelfahrplan -->
+  <div id="timetable-modal" onclick="if(event.target === this) closeTimetableModal()" class="ios-modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-md p-3.5 sm:p-4">
+    <div class="ios-sheet-panel ios-sheet-glass rounded-[30px] max-w-lg w-full p-5 max-h-[86vh] flex flex-col">
+      <div class="w-9 h-1 rounded-full bg-black/15 dark:bg-white/25 mx-auto mb-3 sm:hidden"></div>
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="text-[17px] font-semibold text-black dark:text-white">Regelfahrplan</h3>
+          <p class="text-[12px] text-[#8E8E93]">Rohrbach (Ilm) ↔ München Hbf · Mo–Fr</p>
+        </div>
+        <button type="button" onclick="closeTimetableModal()" class="text-[15px] font-semibold text-[#5856D6] dark:text-[#8E8CFF]">Fertig</button>
+      </div>
+
+      <!-- Flüssiges Segmented Control -->
+      <div class="relative grid grid-cols-2 p-[3px] rounded-full ios-control mb-3">
+        <div id="tt-seg-pill" class="seg-pill" style="width: calc((100% - 6px) / 2); transform: translateX(0%);"></div>
+        <button type="button" id="tt-tab-out" onclick="switchTimetableTab('out')" class="relative z-10 py-1.5 rounded-full text-[13px] font-medium transition-colors">Hinfahrt</button>
+        <button type="button" id="tt-tab-back" onclick="switchTimetableTab('back')" class="relative z-10 py-1.5 rounded-full text-[13px] font-medium transition-colors">Rückfahrt</button>
+      </div>
+
+      <!-- Neuer Zug -->
+      <form onsubmit="addTimetableEntry(event)" class="grid grid-cols-2 sm:grid-cols-5 gap-2 p-2.5 rounded-[20px] ios-control mb-3">
+        <div class="time-input-wrap">
+          <input type="time" id="tt-dep" required title="Abfahrt" class="w-full text-[13px] tabular-nums bg-white/85 dark:bg-[#19172B]/90 rounded-full px-3 py-2 text-black dark:text-white focus:outline-none text-center" />
+        </div>
+        <div class="time-input-wrap">
+          <input type="time" id="tt-arr" required title="Ankunft" class="w-full text-[13px] tabular-nums bg-white/85 dark:bg-[#19172B]/90 rounded-full px-3 py-2 text-black dark:text-white focus:outline-none text-center" />
+        </div>
+        <input type="text" id="tt-line" required placeholder="RE 1" class="text-[13px] bg-white/85 dark:bg-[#19172B]/90 rounded-full px-3 py-2 text-black dark:text-white placeholder:text-[#8E8E93] focus:outline-none" />
+        <input type="text" id="tt-platform" placeholder="Gleis" class="text-[13px] bg-white/85 dark:bg-[#19172B]/90 rounded-full px-3 py-2 text-black dark:text-white placeholder:text-[#8E8E93] focus:outline-none" />
+        <button type="submit" class="ios-tap col-span-2 sm:col-span-1 py-2 rounded-full bg-[#5856D6] dark:bg-[#6E6CF5] text-white text-[13px] font-semibold">Hinzufügen</button>
+      </form>
+
+      <!-- Liste -->
+      <div id="tt-list" class="overflow-y-auto divide-y ios-divider rounded-[20px] ios-glass-well flex-1 min-h-[160px] max-h-[300px]"></div>
+
+      <div class="pt-3 mt-2 text-center">
+        <button type="button" onclick="resetDefaultTimetable()" class="ios-tap text-[13px] font-medium text-[#8E8E93] hover:text-black dark:hover:text-white">
+          Standard-Fahrplan wiederherstellen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. KONFIGURATION & DATENSTRUKTUR
+    // ==========================================
+    const DAYS = [
+      { id: 'mon', short: 'Mo', full: 'Montag' },
+      { id: 'tue', short: 'Di', full: 'Dienstag' },
+      { id: 'wed', short: 'Mi', full: 'Mittwoch' },
+      { id: 'thu', short: 'Do', full: 'Donnerstag' },
+      { id: 'fri', short: 'Fr', full: 'Freitag' },
+      { id: 'sat', short: 'Sa', full: 'Samstag' },
+      { id: 'sun', short: 'So', full: 'Sonntag' }
+    ];
+
+    const TAB_META = {
+      today: { title: 'Heute', showDays: true },
+      train: { title: 'Zug', showDays: true },
+      uni:   { title: 'Uni', showDays: true },
+      news:  { title: 'News', showDays: false }
+    };
+
+    const STORAGE_KEY = 'uni_tagesplaner_v2';
+    const TRAIN_CONFIG_KEY = 'uni_tagesplaner_train_cfg_v3';
+    const TIMETABLE_KEY = 'uni_tagesplaner_timetable_v1';
+    const THEME_KEY = 'uni_tagesplaner_theme';
+
+    // Feste Routine-Abstände in Minuten
+    const SLEEP_DURATION_MINS = 7.5 * 60; // 7,5 Stunden Schlaf
+    const PHONE_BEFORE_SLEEP_MINS = 60;   // 1 Stunde vor Schlafenszeit
+    const WAKE_BEFORE_LEAVE_MINS = 40;    // 40 Min. vor Losgeh-Zeit
+    const LEAVE_BEFORE_TRAIN_MINS = 10;   // 10 Min. vor Zugabfahrt
+
+    // Fester DB-Regelfahrplan Mo–Fr: Rohrbach (Ilm) ↔ München Hbf (RE 1 & RB 16)
+    const DEFAULT_TIMETABLE = {
+      out: [
+        { dep: '05:31', arr: '06:16', line: 'RB 16', platform: '4' },
+        { dep: '06:15', arr: '07:04', line: 'RB 16', platform: '4' },
+        { dep: '06:23', arr: '06:55', line: 'RE 1', platform: '4' },
+        { dep: '06:43', arr: '07:23', line: 'RB 16', platform: '4' },
+        { dep: '06:54', arr: '07:36', line: 'RB 16', platform: '4' },
+        { dep: '07:20', arr: '07:56', line: 'RE 1', platform: '4' },
+        { dep: '07:35', arr: '08:17', line: 'RB 16', platform: '4' },
+        { dep: '07:50', arr: '08:34', line: 'RB 16', platform: '4' },
+        { dep: '08:23', arr: '08:55', line: 'RE 1', platform: '4' },
+        { dep: '08:47', arr: '09:35', line: 'RB 16', platform: '4' },
+        { dep: '09:21', arr: '09:55', line: 'RE 1', platform: '4' },
+        { dep: '09:56', arr: '10:37', line: 'RB 16', platform: '4' },
+        { dep: '10:23', arr: '10:55', line: 'RE 1', platform: '4' },
+        { dep: '11:01', arr: '11:45', line: 'RB 16', platform: '4' },
+        { dep: '11:21', arr: '11:55', line: 'RE 1', platform: '4' },
+        { dep: '12:01', arr: '12:43', line: 'RB 16', platform: '4' },
+        { dep: '12:23', arr: '12:55', line: 'RE 1', platform: '4' },
+        { dep: '13:01', arr: '13:43', line: 'RB 16', platform: '4' },
+        { dep: '13:21', arr: '13:55', line: 'RE 1', platform: '4' },
+        { dep: '14:01', arr: '14:43', line: 'RB 16', platform: '4' },
+        { dep: '14:23', arr: '14:55', line: 'RE 1', platform: '4' },
+        { dep: '15:01', arr: '15:43', line: 'RB 16', platform: '4' },
+        { dep: '15:21', arr: '15:55', line: 'RE 1', platform: '4' },
+        { dep: '16:01', arr: '16:43', line: 'RB 16', platform: '4' },
+        { dep: '16:23', arr: '16:55', line: 'RE 1', platform: '4' }
+      ],
+      back: [
+        { dep: '12:04', arr: '12:38', line: 'RE 1', platform: '21' },
+        { dep: '12:25', arr: '13:10', line: 'RB 16', platform: '21' },
+        { dep: '13:04', arr: '13:38', line: 'RE 1', platform: '21' },
+        { dep: '13:26', arr: '14:11', line: 'RB 16', platform: '21' },
+        { dep: '14:04', arr: '14:38', line: 'RE 1', platform: '21' },
+        { dep: '14:25', arr: '15:10', line: 'RB 16', platform: '21' },
+        { dep: '15:04', arr: '15:38', line: 'RE 1', platform: '21' },
+        { dep: '15:26', arr: '16:11', line: 'RB 16', platform: '21' },
+        { dep: '16:04', arr: '16:38', line: 'RE 1', platform: '21' },
+        { dep: '16:25', arr: '17:10', line: 'RB 16', platform: '21' },
+        { dep: '17:04', arr: '17:38', line: 'RE 1', platform: '21' },
+        { dep: '17:26', arr: '18:11', line: 'RB 16', platform: '21' },
+        { dep: '18:04', arr: '18:38', line: 'RE 1', platform: '21' },
+        { dep: '18:25', arr: '19:10', line: 'RB 16', platform: '21' },
+        { dep: '19:04', arr: '19:38', line: 'RE 1', platform: '21' },
+        { dep: '19:26', arr: '20:11', line: 'RB 16', platform: '21' },
+        { dep: '20:04', arr: '20:38', line: 'RE 1', platform: '21' },
+        { dep: '20:25', arr: '21:10', line: 'RB 16', platform: '21' },
+        { dep: '21:04', arr: '21:38', line: 'RE 1', platform: '21' },
+        { dep: '21:26', arr: '22:11', line: 'RB 16', platform: '21' },
+        { dep: '22:04', arr: '22:38', line: 'RE 1', platform: '21' },
+        { dep: '22:25', arr: '23:10', line: 'RB 16', platform: '21' }
+      ]
+    };
+
+    const createEmptyDay = () => ({
+      wakeTime: '',
+      phoneTime: '',
+      sleepTime: '',
+      wakeManual: false,
+      eveningManual: false,
+      trainOut: { dep: '', arr: '', line: '', platform: '' },
+      trainBack: { dep: '', arr: '', line: '', platform: '' },
+      trainOutOffset: 0,
+      trainBackOffset: 0,
+      trainOutManual: false,
+      trainBackManual: false,
+      lectures: [],
+      todos: [],
+      notes: ''
+    });
+
+    function loadAllData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          DAYS.forEach(d => {
+            if (!parsed[d.id]) {
+              parsed[d.id] = createEmptyDay();
+            } else {
+              const dayObj = parsed[d.id];
+              if (typeof dayObj.wakeManual === 'undefined') {
+                const hasLectures = Array.isArray(dayObj.lectures) && dayObj.lectures.length > 0;
+                const hasTrain = Boolean(dayObj.trainOut && dayObj.trainOut.dep);
+                dayObj.wakeManual = false;
+                if (!hasLectures && !hasTrain && dayObj.wakeTime === '06:45') {
+                  dayObj.wakeTime = '';
+                }
+              }
+              if (typeof dayObj.eveningManual === 'undefined') {
+                dayObj.eveningManual = false;
+              }
+            }
+          });
+          return parsed;
+        }
+      } catch (e) {
+        console.error('Fehler beim Laden:', e);
+      }
+
+      const initial = {};
+      DAYS.forEach(d => {
+        initial[d.id] = createEmptyDay();
+      });
+
+      // Standard-TUM-Stundenplan (Elektrotechnik & Informationstechnik)
+      initial.mon.lectures = [
+        { id: 101, start: '09:45', end: '11:15', title: 'Analysis 1 (EI) [MA9411] (VO)', room: '1200, Carl-von-Linde-Hörsaal (0502.01.200)' },
+        { id: 102, start: '11:30', end: '13:00', title: 'Digitaltechnik (VI - Vorlesung)', room: '0980, Audimax (0509.EG.980)' },
+        { id: 103, start: '15:00', end: '16:30', title: 'Schaltungstheorie (VI)', room: '1200, Carl-von-Linde-Hörsaal (0502.01.200)' },
+        { id: 104, start: '16:45', end: '17:30', title: 'Computertechnik (VI)', room: '0980, Audimax (0509.EG.980)' }
+      ];
+      initial.tue.lectures = [
+        { id: 201, start: '08:00', end: '09:30', title: 'Lineare Algebra (EI) [MA9409] (VO)', room: '1200, Carl-von-Linde-Hörsaal (0502.01.200)' },
+        { id: 202, start: '09:45', end: '11:15', title: 'Computertechnik (VI)', room: '0980, Audimax (0509.EG.980)' },
+        { id: 203, start: '11:30', end: '13:00', title: 'Analysis 1 (EI) [MA9411] (VO)', room: '1200, Carl-von-Linde-Hörsaal (0502.01.200)' },
+        { id: 204, start: '13:15', end: '14:45', title: 'Übungen zu Lineare Algebra (KÜ 4)', room: 'N 1080 ZG, August-Föppl-Hörsaal (0101.Z1.080)' },
+        { id: 205, start: '15:00', end: '16:30', title: 'Programmierpraktikum (Übung)', room: '0980, Audimax (0509.EG.980)' }
+      ];
+      initial.wed.lectures = [
+        { id: 301, start: '08:45', end: '10:15', title: 'Lineare Algebra (EI) [MA9409] (VO)', room: '1200, Carl-von-Linde-Hörsaal (0502.01.200)' },
+        { id: 302, start: '10:30', end: '12:00', title: 'Zentralübung zu Lineare Algebra', room: '1200, Carl-von-Linde-Hörsaal (0502.01.200)' },
+        { id: 303, start: '13:15', end: '14:45', title: 'Schaltungstheorie (VI)', room: '1200, Carl-von-Linde-Hörsaal (0502.01.200)' },
+        { id: 304, start: '15:00', end: '16:30', title: 'Tutorium Schaltungstheorie (Gruppe 07)', room: 'N 1095 ZG, Hörsaal mit exp. Bühne (0101.Z1.095)' }
+      ];
+      initial.thu.lectures = [
+        { id: 401, start: '09:45', end: '11:15', title: 'Schaltungstheorie (VI)', room: '1200, Carl-von-Linde-Hörsaal (0502.01.200)' },
+        { id: 402, start: '13:15', end: '14:45', title: 'Zentralübung zu Analysis 1 [MA9411]', room: '0980, Audimax (0509.EG.980)' },
+        { id: 403, start: '15:00', end: '16:30', title: 'Digitaltechnik (Zentralübung)', room: '0980, Audimax (0509.EG.980)' },
+        { id: 404, start: '16:45', end: '17:30', title: 'Digitaltechnik (Vorlesung)', room: '0980, Audimax (0509.EG.980)' }
+      ];
+      initial.fri.lectures = [
+        { id: 501, start: '11:30', end: '13:00', title: 'Computertechnik Tutorium (Tutorium 5)', room: '0670ZG, Hör-/Lehrsaal (0506.Z1.670)' },
+        { id: 502, start: '13:15', end: '14:45', title: 'Schaltungstheorie Semestrale (VO)', room: '0980, Audimax (0509.EG.980)' }
+      ];
+
+      return initial;
+    }
+
+    function persistData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(plannerData));
+      } catch (e) {
+        console.error('Fehler beim Speichern:', e);
+      }
+    }
+
+    function loadTrainConfig() {
+      try {
+        const raw = localStorage.getItem(TRAIN_CONFIG_KEY);
+        if (raw) return JSON.parse(raw);
+
+        const legacyRaw = localStorage.getItem('uni_tagesplaner_train_cfg_v2');
+        if (legacyRaw) {
+          const legacy = JSON.parse(legacyRaw);
+          return {
+            homeStation: legacy.homeStation || 'Rohrbach (Ilm)',
+            uniStation: legacy.uniStation || 'München Hbf',
+            bufferBefore: 5,
+            bufferAfter: legacy.bufferAfter ?? 15
+          };
+        }
+      } catch (e) {
+        console.error('Fehler beim Laden der Zug-Konfiguration:', e);
+      }
+      return {
+        homeStation: 'Rohrbach (Ilm)',
+        uniStation: 'München Hbf',
+        bufferBefore: 5,
+        bufferAfter: 15
+      };
+    }
+
+    function loadTimetable() {
+      try {
+        const raw = localStorage.getItem(TIMETABLE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.out) && Array.isArray(parsed.back)) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.error('Fehler beim Laden des Fahrplans:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_TIMETABLE));
+    }
+
+    function saveTimetable() {
+      try {
+        localStorage.setItem(TIMETABLE_KEY, JSON.stringify(timetable));
+      } catch (e) {
+        console.error('Fehler beim Speichern des Fahrplans:', e);
+      }
+    }
+
+    const JS_DAY_TO_ID = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+    let currentDayId = JS_DAY_TO_ID[new Date().getDay()] || 'mon';
+    let currentMainTab = 'today';
+    let currentNewsSource = 'tagesschau';
+    let plannerData = loadAllData();
+    let trainConfig = loadTrainConfig();
+    let timetable = loadTimetable();
+    let activeTimetableTab = 'out';
+
+    // ==========================================
+    // 2. NAVIGATION & FLÜSSIGE SHEETS
+    // ==========================================
+    const TAB_ORDER = ['today', 'train', 'uni', 'news'];
+
+    function openSheet(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('sheet-open');
+    }
+
+    function closeSheet(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('sheet-open');
+    }
+
+    function switchMainTab(tabId) {
+      currentMainTab = tabId;
+      const meta = TAB_META[tabId] || TAB_META.today;
+      const tabIndex = Math.max(0, TAB_ORDER.indexOf(tabId));
+
+      document.querySelectorAll('.tab-view').forEach(el => {
+        el.classList.add('hidden');
+        el.classList.remove('view-animate');
+      });
+      const activeView = document.getElementById(`view-${tabId}`);
+      if (activeView) {
+        activeView.classList.remove('hidden');
+        void activeView.offsetWidth;
+        activeView.classList.add('view-animate');
+      }
+
+      document.getElementById('header-view-title').textContent = meta.title;
+      const dayTabsWrap = document.getElementById('day-tabs-wrapper');
+      if (dayTabsWrap) dayTabsWrap.classList.toggle('hidden', !meta.showDays);
+
+      // Gleitende Liquid-Glass Pille bewegen
+      const pill = document.getElementById('tab-glass-pill');
+      if (pill) pill.style.setProperty('--tab-index', tabIndex);
+
+      document.querySelectorAll('.ios-tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.className = isActive
+          ? 'ios-tab-btn relative z-10 ios-tap flex flex-col items-center justify-center py-2 rounded-full transition-colors text-[#5856D6] dark:text-white'
+          : 'ios-tab-btn relative z-10 ios-tap flex flex-col items-center justify-center py-2 rounded-full transition-colors text-[#8E8E93] hover:text-black dark:hover:text-white';
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openActionsSheet() {
+      openSheet('actions-sheet');
+    }
+
+    function closeActionsSheet() {
+      closeSheet('actions-sheet');
+    }
+
+    function toggleAddLectureForm() {
+      const form = document.getElementById('add-lecture-form');
+      const btn = document.getElementById('btn-toggle-lec-form');
+      const isHidden = form.classList.contains('hidden');
+      form.classList.toggle('hidden');
+      if (!isHidden) {
+        form.classList.remove('view-animate');
+      } else {
+        form.classList.add('view-animate');
+      }
+      if (btn) btn.textContent = isHidden ? 'Fertig' : 'Hinzufügen';
+    }
+
+    // ==========================================
+    // 3. THEME (DARK MODE) & TOAST
+    // ==========================================
+    function applyTheme(theme) {
+      const html = document.documentElement;
+      const sun = document.getElementById('icon-sun');
+      const moon = document.getElementById('icon-moon');
+      const metaTheme = document.getElementById('meta-theme-color');
+
+      if (theme === 'dark') {
+        html.classList.add('dark');
+        html.classList.remove('light');
+        if (sun) sun.classList.remove('hidden');
+        if (moon) moon.classList.add('hidden');
+        if (metaTheme) metaTheme.setAttribute('content', '#0D0A1F');
+      } else {
+        html.classList.remove('dark');
+        html.classList.add('light');
+        if (sun) sun.classList.add('hidden');
+        if (moon) moon.classList.remove('hidden');
+        if (metaTheme) metaTheme.setAttribute('content', '#DCD8F6');
+      }
+    }
+
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const nextTheme = isDark ? 'light' : 'dark';
+      try {
+        localStorage.setItem(THEME_KEY, nextTheme);
+      } catch (e) {}
+      applyTheme(nextTheme);
+    }
+
+    function initTheme() {
+      let saved = null;
+      try {
+        saved = localStorage.getItem(THEME_KEY);
+      } catch (e) {}
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(saved || (prefersDark ? 'dark' : 'light'));
+    }
+
+    let toastTimeout;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = msg;
+      toast.classList.remove('-translate-y-24', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('-translate-y-24', 'opacity-0');
+      }, 2600);
+    }
+
+    // ==========================================
+    // 4. WOCHENTAGS-STREIFEN & SCHNELLBLICK
+    // ==========================================
+    function renderDayTabs() {
+      const nav = document.getElementById('day-tabs');
+      if (!nav) return;
+      nav.innerHTML = '';
+
+      DAYS.forEach(day => {
+        const isActive = day.id === currentDayId;
+        const dayObj = plannerData[day.id];
+        const hasContent = (dayObj.lectures && dayObj.lectures.length > 0) || (dayObj.todos && dayObj.todos.length > 0);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectDay(day.id);
+        btn.className = 'ios-tap flex flex-col items-center justify-center py-1 rounded-2xl transition';
+
+        btn.innerHTML = `
+          <span class="w-9 h-9 rounded-full flex items-center justify-center text-[13px] transition-all duration-300 ${
+            isActive
+              ? 'bg-[#5856D6] dark:bg-[#6E6CF5] text-white font-semibold shadow-[0_6px_16px_rgba(88,86,214,0.42)]'
+              : 'text-black/75 dark:text-white/75 font-medium hover:bg-[#5856D6]/10 dark:hover:bg-[#6E6CF5]/15'
+          }">${day.short}</span>
+          <span class="w-1 h-1 rounded-full mt-1.5 transition-colors ${hasContent ? (isActive ? 'bg-[#5856D6] dark:bg-[#8E8CFF]' : 'bg-[#5856D6]/40 dark:bg-[#8E8CFF]/45') : 'bg-transparent'}"></span>
+        `;
+        nav.appendChild(btn);
+      });
+    }
+
+    function selectDay(dayId) {
+      currentDayId = dayId;
+      renderDayTabs();
+      loadDayIntoUI();
+    }
+
+    function updateQuickCards() {
+      const day = plannerData[currentDayId];
+      const outMain = document.getElementById('quick-train-out');
+      const outSub = document.getElementById('quick-train-out-sub');
+      const uniMain = document.getElementById('quick-uni-main');
+      const uniSub = document.getElementById('quick-uni-sub');
+
+      if (day.trainOut && day.trainOut.dep) {
+        if (outMain) outMain.textContent = day.trainOut.dep;
+        const lineStr = day.trainOut.line || 'Zug';
+        const arrStr = day.trainOut.arr ? ` → ${day.trainOut.arr}` : '';
+        if (outSub) outSub.textContent = `${lineStr}${arrStr}`;
+      } else {
+        if (outMain) outMain.textContent = '--:--';
+        if (outSub) outSub.textContent = 'Kein Zug geplant';
+      }
+
+      const lectures = [...(day.lectures || [])].sort((a, b) => a.start.localeCompare(b.start));
+      if (lectures.length > 0) {
+        if (uniMain) uniMain.textContent = lectures[0].start;
+        const countLabel = lectures.length === 1 ? '1 Kurs' : `${lectures.length} Kurse`;
+        if (uniSub) uniSub.textContent = `${countLabel} · bis ${lectures[lectures.length - 1].end}`;
+      } else {
+        if (uniMain) uniMain.textContent = 'Frei';
+        if (uniSub) uniSub.textContent = 'Keine Vorlesungen';
+      }
+    }
+
+    function loadDayIntoUI() {
+      const day = plannerData[currentDayId];
+      const dayMeta = DAYS.find(d => d.id === currentDayId);
+      const labelEl = document.getElementById('current-date-label');
+      if (labelEl && dayMeta) labelEl.textContent = dayMeta.full;
+
+      document.getElementById('train-out-dep').value = day.trainOut?.dep || '';
+      document.getElementById('train-out-arr').value = day.trainOut?.arr || '';
+      document.getElementById('train-out-line').value = day.trainOut?.line || '';
+      document.getElementById('train-out-platform').value = day.trainOut?.platform || '';
+
+      document.getElementById('train-back-dep').value = day.trainBack?.dep || '';
+      document.getElementById('train-back-arr').value = day.trainBack?.arr || '';
+      document.getElementById('train-back-line').value = day.trainBack?.line || '';
+      document.getElementById('train-back-platform').value = day.trainBack?.platform || '';
+
+      document.getElementById('day-notes').value = day.notes || '';
+
+      renderLectures();
+      renderTodos();
+      syncAndRenderTrains(false);
+    }
+
+    // ==========================================
+    // 5. SCHLAF- & MORGENZEIT-ROUTINE
+    // ==========================================
+    function getNextDayId(dayId) {
+      const idx = DAYS.findIndex(d => d.id === dayId);
+      return DAYS[(idx + 1) % DAYS.length].id;
+    }
+
+    function saveRoutine(part) {
+      const day = plannerData[currentDayId];
+      if (!part || part === 'wake') {
+        const wakeVal = document.getElementById('wake-time').value;
+        day.wakeTime = wakeVal;
+        day.wakeManual = Boolean(wakeVal);
+      }
+      if (!part || part === 'evening') {
+        const phoneVal = document.getElementById('phone-time').value;
+        const sleepVal = document.getElementById('sleep-time').value;
+        day.phoneTime = phoneVal;
+        day.sleepTime = sleepVal;
+        day.eveningManual = Boolean(phoneVal || sleepVal);
+      }
+      persistData();
+      updateSleepDurationLabel();
+      updateMorningBufferLabel();
+      updatePhoneBufferLabel();
+    }
+
+    function syncRoutineWithTrain(forceAuto = false) {
+      const day = plannerData[currentDayId];
+      const nextDayId = getNextDayId(currentDayId);
+      const nextDay = plannerData[nextDayId];
+
+      computeDayTrainsAndMorning(currentDayId, false, forceAuto);
+      computeDayTrainsAndMorning(nextDayId, false, false);
+
+      const trainDep = day.trainOut?.dep || '';
+      const leaveDisplay = document.getElementById('leave-time-display');
+      const leaveInfo = document.getElementById('leave-time-info');
+
+      if (trainDep) {
+        const leaveStr = shiftTimeString(trainDep, -LEAVE_BEFORE_TRAIN_MINS);
+        if (leaveDisplay) leaveDisplay.textContent = leaveStr;
+        if (leaveInfo) leaveInfo.textContent = `10 Min. vor Zug (${trainDep})`;
+      } else {
+        if (leaveDisplay) leaveDisplay.textContent = '--:--';
+        if (leaveInfo) leaveInfo.textContent = 'Kein Zug geplant';
+      }
+
+      if (forceAuto) {
+        day.eveningManual = false;
+      }
+
+      // Abend-Routine richtet sich nach der Aufstehzeit des Folgetags
+      const nextWake = nextDay.wakeTime || '';
+      if (!day.eveningManual) {
+        if (nextWake) {
+          day.sleepTime = shiftTimeString(nextWake, -SLEEP_DURATION_MINS);
+          day.phoneTime = shiftTimeString(day.sleepTime, -PHONE_BEFORE_SLEEP_MINS);
+        } else {
+          day.sleepTime = '';
+          day.phoneTime = '';
+        }
+      }
+
+      document.getElementById('wake-time').value = day.wakeTime || '';
+      document.getElementById('sleep-time').value = day.sleepTime || '';
+      document.getElementById('phone-time').value = day.phoneTime || '';
+
+      updateSleepDurationLabel();
+      updateMorningBufferLabel();
+      updatePhoneBufferLabel();
+    }
+
+    function autoCalculateSleep() {
+      const day = plannerData[currentDayId];
+      const nextDayId = getNextDayId(currentDayId);
+      const nextDayMeta = DAYS.find(d => d.id === nextDayId);
+
+      syncRoutineWithTrain(true);
+      persistData();
+
+      if (day.sleepTime) {
+        showToast(`Abend für ${nextDayMeta.full} (${plannerData[nextDayId].wakeTime}) berechnet`);
+      } else if (day.wakeTime) {
+        showToast(`Aufstehen ${day.wakeTime} · ${nextDayMeta.full} frei`);
+      } else {
+        showToast('Kein Zug geplant – Zeiten frei wählbar');
+      }
+    }
+
+    function updateMorningBufferLabel() {
+      const infoEl = document.getElementById('morning-buffer-info');
+      if (!infoEl) return;
+
+      const wakeVal = document.getElementById('wake-time').value;
+      const trainDep = plannerData[currentDayId]?.trainOut?.dep || '';
+
+      if (!trainDep) {
+        infoEl.textContent = wakeVal ? 'Kein Zug geplant' : 'Ausschlafen';
+        return;
+      }
+
+      const leaveStr = shiftTimeString(trainDep, -LEAVE_BEFORE_TRAIN_MINS);
+      if (!wakeVal) {
+        infoEl.textContent = `40 Min. vor ${leaveStr}`;
+        return;
+      }
+
+      let diff = timeToMins(leaveStr) - timeToMins(wakeVal);
+      if (diff < -720) diff += 24 * 60;
+
+      if (diff <= 0) {
+        infoEl.innerHTML = `<span class="text-[#FF3B30] dark:text-[#FF453A] font-medium">Nach Losgeh-Zeit (${leaveStr})</span>`;
+      } else if (diff < 25) {
+        infoEl.innerHTML = `<span class="text-[#FF3B30] dark:text-[#FF453A] font-medium">Nur ${diff} Min.</span> bis ${leaveStr}`;
+      } else {
+        const hrs = Math.floor(diff / 60);
+        const mins = diff % 60;
+        const txt = hrs > 0 ? (mins > 0 ? `${hrs} Std. ${mins} Min.` : `${hrs} Std.`) : `${mins} Min.`;
+        infoEl.textContent = `${txt} bis ${leaveStr}`;
+      }
+    }
+
+    function updatePhoneBufferLabel() {
+      const infoEl = document.getElementById('phone-buffer-info');
+      if (!infoEl) return;
+
+      const phoneVal = document.getElementById('phone-time').value;
+      const sleepVal = document.getElementById('sleep-time').value;
+
+      if (!phoneVal || !sleepVal) {
+        infoEl.textContent = '1 Std. vor Schlafen';
+        return;
+      }
+
+      let diff = timeToMins(sleepVal) - timeToMins(phoneVal);
+      if (diff < -720) diff += 24 * 60;
+
+      if (diff <= 0) {
+        infoEl.innerHTML = `<span class="text-[#FF3B30] dark:text-[#FF453A] font-medium">Nach Schlafenszeit</span>`;
+      } else {
+        const hrs = Math.floor(diff / 60);
+        const mins = diff % 60;
+        const txt = hrs > 0 ? (mins > 0 ? `${hrs} Std. ${mins} Min.` : `${hrs} Std.`) : `${mins} Min.`;
+        infoEl.textContent = `${txt} vor Schlafen`;
+      }
+    }
+
+    function updateSleepDurationLabel() {
+      const nextDayId = getNextDayId(currentDayId);
+      const nextDayMeta = DAYS.find(d => d.id === nextDayId);
+      const nextWakeVal = plannerData[nextDayId]?.wakeTime || '';
+      const sleepVal = document.getElementById('sleep-time').value;
+      const infoEl = document.getElementById('sleep-duration-info');
+      if (!infoEl) return;
+
+      if (!nextWakeVal) {
+        infoEl.textContent = sleepVal ? `Für ${nextDayMeta.full}` : `${nextDayMeta.full} frei`;
+        return;
+      }
+
+      if (!sleepVal) {
+        infoEl.textContent = `7,5 Std. bis ${nextDayMeta.short} ${nextWakeVal}`;
+        return;
+      }
+
+      let diff = timeToMins(nextWakeVal) - timeToMins(sleepVal);
+      if (diff <= 0) diff += 24 * 60;
+      const hours = Math.floor(diff / 60);
+      const mins = diff % 60;
+      const durationText = mins > 0 ? `${hours} Std. ${mins} Min.` : `${hours} Std.`;
+
+      if (diff < 6 * 60) {
+        infoEl.innerHTML = `<span class="text-[#FF3B30] dark:text-[#FF453A] font-medium">Nur ${durationText}</span> bis ${nextDayMeta.short} ${nextWakeVal}`;
+      } else {
+        infoEl.textContent = `${durationText} bis ${nextDayMeta.short} ${nextWakeVal}`;
+      }
+    }
+
+    // ==========================================
+    // 6. ZUGVERBINDUNGEN (OFFLINE REGELFAHRPLAN)
+    // ==========================================
+    function timeToMins(timeStr) {
+      if (!timeStr || !timeStr.includes(':')) return 0;
+      const [h, m] = timeStr.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function shiftTimeString(timeStr, deltaMinutes) {
+      if (!timeStr) return null;
+      const total = ((timeToMins(timeStr) + deltaMinutes) % 1440 + 1440) % 1440;
+      return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+    }
+
+    function getDesiredTrainTimesForDay(dayId) {
+      const lectures = [...(plannerData[dayId].lectures || [])].sort((a, b) => a.start.localeCompare(b.start));
+      if (lectures.length === 0) return null;
+      const firstLec = lectures[0];
+      const lastLec = lectures[lectures.length - 1];
+      return {
+        firstStart: firstLec.start,
+        lastEnd: lastLec.end,
+        desiredArrivalUni: shiftTimeString(firstLec.start, -(trainConfig.bufferBefore ?? 5)),
+        desiredDepartureUni: shiftTimeString(lastLec.end, trainConfig.bufferAfter ?? 15)
+      };
+    }
+
+    function getDesiredTrainTimes() {
+      return getDesiredTrainTimesForDay(currentDayId);
+    }
+
+    function getBestTrainIndex(direction, times) {
+      const list = timetable[direction] || [];
+      if (list.length === 0) return -1;
+      if (!times) return 0;
+
+      if (direction === 'out') {
+        const targetArrMins = timeToMins(times.desiredArrivalUni);
+        let bestIdx = -1;
+        for (let i = 0; i < list.length; i++) {
+          if (timeToMins(list[i].arr) <= targetArrMins) {
+            bestIdx = i;
+          }
+        }
+        return bestIdx >= 0 ? bestIdx : 0;
+      } else {
+        const targetDepMins = timeToMins(times.desiredDepartureUni);
+        for (let i = 0; i < list.length; i++) {
+          if (timeToMins(list[i].dep) >= targetDepMins) {
+            return i;
+          }
+        }
+        return list.length - 1;
+      }
+    }
+
+    function computeDayTrainsAndMorning(dayId, forceAutoTrains = false, forceAutoWake = false) {
+      const day = plannerData[dayId];
+      const times = getDesiredTrainTimesForDay(dayId);
+
+      ['out', 'back'].forEach(dir => {
+        const list = timetable[dir] || [];
+        const isOut = dir === 'out';
+        const fieldKey = isOut ? 'trainOut' : 'trainBack';
+        const offsetKey = isOut ? 'trainOutOffset' : 'trainBackOffset';
+        const manualKey = isOut ? 'trainOutManual' : 'trainBackManual';
+
+        if (forceAutoTrains) {
+          day[manualKey] = false;
+          day[offsetKey] = 0;
+        }
+
+        const bestIdx = getBestTrainIndex(dir, times);
+        const selectedIdx = bestIdx >= 0
+          ? Math.max(0, Math.min(list.length - 1, bestIdx + (day[offsetKey] || 0)))
+          : -1;
+
+        if (times && selectedIdx >= 0 && (!day[manualKey] || !day[fieldKey]?.dep)) {
+          day[fieldKey] = { ...list[selectedIdx] };
+          day[manualKey] = false;
+        } else if (!times && !day[manualKey]) {
+          day[fieldKey] = { dep: '', arr: '', line: '', platform: '' };
+        }
+      });
+
+      if (forceAutoWake) {
+        day.wakeManual = false;
+      }
+
+      if (!day.wakeManual) {
+        const trainDep = day.trainOut?.dep || '';
+        if (trainDep) {
+          const leaveStr = shiftTimeString(trainDep, -LEAVE_BEFORE_TRAIN_MINS);
+          day.wakeTime = shiftTimeString(leaveStr, -WAKE_BEFORE_LEAVE_MINS);
+        } else {
+          day.wakeTime = '';
+        }
+      }
+    }
+
+    function toggleTrainSettings() {
+      const panel = document.getElementById('train-settings-panel');
+      if (panel) panel.classList.toggle('hidden');
+    }
+
+    function updateRouteSubtitle() {
+      const el = document.getElementById('train-route-subtitle');
+      if (el) {
+        el.textContent = `${trainConfig.homeStation || 'Rohrbach (Ilm)'} ↔ ${trainConfig.uniStation || 'München Hbf'}`;
+      }
+    }
+
+    function initTrainConfigUI() {
+      document.getElementById('train-home-station').value = trainConfig.homeStation || 'Rohrbach (Ilm)';
+      document.getElementById('train-uni-station').value = trainConfig.uniStation || 'München Hbf';
+      document.getElementById('train-buffer-before').value = trainConfig.bufferBefore ?? 5;
+      document.getElementById('train-buffer-after').value = trainConfig.bufferAfter ?? 15;
+      updateRouteSubtitle();
+    }
+
+    function saveTrainConfig() {
+      trainConfig.homeStation = document.getElementById('train-home-station').value.trim();
+      trainConfig.uniStation = document.getElementById('train-uni-station').value.trim();
+      const rawBefore = parseInt(document.getElementById('train-buffer-before').value, 10);
+      const rawAfter = parseInt(document.getElementById('train-buffer-after').value, 10);
+      trainConfig.bufferBefore = isNaN(rawBefore) ? 0 : Math.max(0, rawBefore);
+      trainConfig.bufferAfter = isNaN(rawAfter) ? 0 : Math.max(0, rawAfter);
+      try {
+        localStorage.setItem(TRAIN_CONFIG_KEY, JSON.stringify(trainConfig));
+      } catch (e) {}
+      updateRouteSubtitle();
+      syncAndRenderTrains(false);
+    }
+
+    function saveTrains(direction) {
+      const day = plannerData[currentDayId];
+      if (!direction || direction === 'out') {
+        day.trainOut = {
+          dep: document.getElementById('train-out-dep').value,
+          arr: document.getElementById('train-out-arr').value,
+          line: document.getElementById('train-out-line').value,
+          platform: document.getElementById('train-out-platform').value
+        };
+        day.trainOutManual = true;
+      }
+      if (!direction || direction === 'back') {
+        day.trainBack = {
+          dep: document.getElementById('train-back-dep').value,
+          arr: document.getElementById('train-back-arr').value,
+          line: document.getElementById('train-back-line').value,
+          platform: document.getElementById('train-back-platform').value
+        };
+        day.trainBackManual = true;
+      }
+      persistData();
+      updateTrainStatusBadges();
+      syncRoutineWithTrain(false);
+      updateQuickCards();
+    }
+
+    function updateTrainStatusBadges() {
+      const day = plannerData[currentDayId];
+      const times = getDesiredTrainTimes();
+      const outStatus = document.getElementById('out-train-status');
+      const backStatus = document.getElementById('back-train-status');
+
+      const formatStatus = (isManual, offset) => {
+        if (!times) return isManual ? 'Manuell' : 'Frei';
+        if (isManual) return 'Manuell';
+        if (!offset) return 'Auto';
+        return offset > 0 ? `+${offset} später` : `${offset} früher`;
+      };
+
+      if (outStatus) outStatus.textContent = formatStatus(day.trainOutManual, day.trainOutOffset || 0);
+      if (backStatus) backStatus.textContent = formatStatus(day.trainBackManual, day.trainBackOffset || 0);
+    }
+
+    function syncAndRenderTrains(forceAuto = false) {
+      const day = plannerData[currentDayId];
+      const times = getDesiredTrainTimes();
+      const hintEl = document.getElementById('train-calc-hint');
+      const badgeOut = document.getElementById('badge-out-target');
+      const badgeBack = document.getElementById('badge-back-target');
+
+      computeDayTrainsAndMorning(currentDayId, forceAuto, false);
+      computeDayTrainsAndMorning(getNextDayId(currentDayId), false, false);
+
+      if (!times) {
+        if (hintEl) hintEl.textContent = 'Keine Vorlesungen an diesem Tag – Züge frei wählbar.';
+        if (badgeOut) badgeOut.textContent = 'Frei';
+        if (badgeBack) badgeBack.textContent = 'Frei';
+      } else {
+        if (hintEl) hintEl.innerHTML = `Uni <strong class="text-black dark:text-white font-medium tabular-nums">${times.firstStart}–${times.lastEnd}</strong> · Ziel ≤ ${times.desiredArrivalUni} · Rück ab ${times.desiredDepartureUni}`;
+        if (badgeOut) badgeOut.textContent = `≤ ${times.desiredArrivalUni}`;
+        if (badgeBack) badgeBack.textContent = `≥ ${times.desiredDepartureUni}`;
+      }
+
+      const renderDirection = (dir) => {
+        const list = timetable[dir] || [];
+        const isOut = dir === 'out';
+        const fieldKey = isOut ? 'trainOut' : 'trainBack';
+        const offsetKey = isOut ? 'trainOutOffset' : 'trainBackOffset';
+        const manualKey = isOut ? 'trainOutManual' : 'trainBackManual';
+
+        const bestIdx = getBestTrainIndex(dir, times);
+        const selectedIdx = bestIdx >= 0
+          ? Math.max(0, Math.min(list.length - 1, bestIdx + (day[offsetKey] || 0)))
+          : -1;
+
+        const entry = day[fieldKey] || { dep: '', arr: '', line: '', platform: '' };
+        document.getElementById(`train-${dir}-dep`).value = entry.dep || '';
+        document.getElementById(`train-${dir}-arr`).value = entry.arr || '';
+        document.getElementById(`train-${dir}-line`).value = entry.line || '';
+        document.getElementById(`train-${dir}-platform`).value = entry.platform || '';
+
+        const prevBtn = document.getElementById(`btn-${dir}-prev`);
+        const nextBtn = document.getElementById(`btn-${dir}-next`);
+        if (prevBtn) prevBtn.disabled = list.length === 0 || (!day[manualKey] && times && selectedIdx <= 0);
+        if (nextBtn) nextBtn.disabled = list.length === 0 || (!day[manualKey] && times && selectedIdx >= list.length - 1);
+      };
+
+      renderDirection('out');
+      renderDirection('back');
+      syncRoutineWithTrain(false);
+      persistData();
+      updateTrainStatusBadges();
+      updateQuickCards();
+    }
+
+    function updateTrainHint() {
+      syncAndRenderTrains(false);
+    }
+
+    function stepTrain(direction, delta) {
+      const list = timetable[direction] || [];
+      if (list.length === 0) {
+        showToast('Fahrplan ist leer');
+        return;
+      }
+
+      const day = plannerData[currentDayId];
+      const times = getDesiredTrainTimes();
+      const isOut = direction === 'out';
+      const fieldKey = isOut ? 'trainOut' : 'trainBack';
+      const offsetKey = isOut ? 'trainOutOffset' : 'trainBackOffset';
+      const manualKey = isOut ? 'trainOutManual' : 'trainBackManual';
+
+      const bestIdx = getBestTrainIndex(direction, times);
+      let currentIdx = Math.max(0, Math.min(list.length - 1, bestIdx + (day[offsetKey] || 0)));
+
+      if (day[manualKey] && day[fieldKey]?.dep) {
+        const curMins = timeToMins(day[fieldKey].dep);
+        let closestIdx = 0;
+        let closestDiff = Infinity;
+        list.forEach((item, i) => {
+          const diff = Math.abs(timeToMins(item.dep) - curMins);
+          if (diff < closestDiff) {
+            closestDiff = diff;
+            closestIdx = i;
+          }
+        });
+        currentIdx = closestIdx;
+      }
+
+      const nextIdx = Math.max(0, Math.min(list.length - 1, currentIdx + delta));
+      day[manualKey] = !times;
+      day[offsetKey] = nextIdx - bestIdx;
+      day[fieldKey] = { ...list[nextIdx] };
+
+      syncAndRenderTrains(false);
+      const chosen = list[nextIdx];
+      showToast(`${isOut ? 'Hinfahrt' : 'Rückfahrt'}: ${chosen.dep} ${chosen.line} → ${chosen.arr}`);
+    }
+
+    function resetDayTrainsToAuto() {
+      syncAndRenderTrains(true);
+      showToast('Optimalen Zug neu berechnet');
+    }
+
+    // --- Regelfahrplan Editor ---
+    function openTimetableModal() {
+      openSheet('timetable-modal');
+      switchTimetableTab(activeTimetableTab);
+    }
+
+    function closeTimetableModal() {
+      closeSheet('timetable-modal');
+    }
+
+    function switchTimetableTab(tab) {
+      activeTimetableTab = tab;
+      const outBtn = document.getElementById('tt-tab-out');
+      const backBtn = document.getElementById('tt-tab-back');
+      const pill = document.getElementById('tt-seg-pill');
+      if (pill) pill.style.transform = `translateX(${tab === 'out' ? '0%' : '100%'})`;
+
+      const activeCls = 'relative z-10 py-1.5 rounded-full text-[13px] font-semibold transition-colors text-black dark:text-white';
+      const inactiveCls = 'relative z-10 py-1.5 rounded-full text-[13px] font-medium transition-colors text-[#8E8E93]';
+
+      outBtn.className = tab === 'out' ? activeCls : inactiveCls;
+      backBtn.className = tab === 'back' ? activeCls : inactiveCls;
+      renderTimetableList();
+    }
+
+    function renderTimetableList() {
+      const container = document.getElementById('tt-list');
+      const list = timetable[activeTimetableTab] || [];
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 text-[13px] text-[#8E8E93]">Keine Verbindungen eingetragen.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((item, idx) => `
+        <div class="flex items-center justify-between gap-2 px-4 py-2.5 text-[13px]">
+          <div class="flex items-center gap-3 flex-wrap">
+            <span class="font-semibold tabular-nums text-black dark:text-white">${escapeHTML(item.dep)} → ${escapeHTML(item.arr)}</span>
+            <span class="text-[#8E8E93] font-medium">${escapeHTML(item.line)}</span>
+            ${item.platform ? `<span class="text-[#8E8E93] tabular-nums">Gl. ${escapeHTML(item.platform)}</span>` : ''}
+          </div>
+          <button type="button" onclick="deleteTimetableEntry(${idx})" aria-label="Löschen" class="ios-tap p-1 text-[#8E8E93] hover:text-[#FF3B30] transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function addTimetableEntry(e) {
+      e.preventDefault();
+      const dep = document.getElementById('tt-dep').value;
+      const arr = document.getElementById('tt-arr').value;
+      const line = document.getElementById('tt-line').value.trim();
+      const platform = document.getElementById('tt-platform').value.trim();
+      if (!dep || !arr || !line) return;
+
+      timetable[activeTimetableTab].push({ dep, arr, line, platform });
+      timetable[activeTimetableTab].sort((a, b) => a.dep.localeCompare(b.dep));
+      saveTimetable();
+
+      document.getElementById('tt-dep').value = '';
+      document.getElementById('tt-arr').value = '';
+      document.getElementById('tt-line').value = '';
+      document.getElementById('tt-platform').value = '';
+
+      renderTimetableList();
+      syncAndRenderTrains(false);
+      showToast('Zug zum Fahrplan hinzugefügt');
+    }
+
+    function deleteTimetableEntry(idx) {
+      timetable[activeTimetableTab].splice(idx, 1);
+      saveTimetable();
+      renderTimetableList();
+      syncAndRenderTrains(false);
+    }
+
+    function resetDefaultTimetable() {
+      timetable = JSON.parse(JSON.stringify(DEFAULT_TIMETABLE));
+      saveTimetable();
+      renderTimetableList();
+      syncAndRenderTrains(true);
+      showToast('Standard-Fahrplan wiederhergestellt');
+    }
+
+    // ==========================================
+    // 7. VORLESUNGEN & STUNDENPLAN-IMPORT
+    // ==========================================
+    function handleICSImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const text = e.target.result;
+        const importedCount = parseAndImportICS(text);
+        if (importedCount > 0) {
+          persistData();
+          renderLectures();
+          renderDayTabs();
+          updateTrainHint();
+          showToast(`${importedCount} Vorlesungen importiert`);
+        } else {
+          showToast('Keine gültigen Termine gefunden');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function parseAndImportICS(icsText) {
+      const unfolded = icsText.replace(/\r?\n[ \t]/g, '');
+      const events = unfolded.split('BEGIN:VEVENT').slice(1);
+      const dayMap = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+      let count = 0;
+
+      const parseICSDate = (raw) => {
+        if (!raw) return null;
+        const val = raw.split(':').pop().trim();
+        const match = val.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})/);
+        if (!match) return null;
+        const [, y, m, d, hh, mm] = match;
+        const dateObj = val.endsWith('Z')
+          ? new Date(Date.UTC(+y, +m - 1, +d, +hh, +mm))
+          : new Date(+y, +m - 1, +d, +hh, +mm);
+        return {
+          dayId: dayMap[dateObj.getDay()],
+          time: `${String(dateObj.getHours()).padStart(2, '0')}:${String(dateObj.getMinutes()).padStart(2, '0')}`
+        };
+      };
+
+      events.forEach(ev => {
+        const startMatch = ev.match(/DTSTART[^:\r\n]*:([^\r\n]+)/);
+        const endMatch = ev.match(/DTEND[^:\r\n]*:([^\r\n]+)/);
+        const summaryMatch = ev.match(/SUMMARY[^:\r\n]*:([^\r\n]+)/);
+        const locMatch = ev.match(/LOCATION[^:\r\n]*:([^\r\n]+)/);
+
+        if (startMatch && summaryMatch) {
+          const startInfo = parseICSDate(startMatch[0]);
+          const endInfo = endMatch ? parseICSDate(endMatch[0]) : null;
+          if (startInfo && startInfo.dayId) {
+            const title = summaryMatch[1].replace(/\\,/g, ',').replace(/\\;/g, ';').trim();
+            const room = locMatch ? locMatch[1].replace(/\\,/g, ',').replace(/\\;/g, ';').trim() : '';
+            const endTime = endInfo ? endInfo.time : shiftTimeString(startInfo.time, 90);
+
+            const exists = plannerData[startInfo.dayId].lectures.some(
+              l => l.start === startInfo.time && l.title === title
+            );
+            if (!exists) {
+              plannerData[startInfo.dayId].lectures.push({
+                id: Date.now() + Math.floor(Math.random() * 100000),
+                start: startInfo.time,
+                end: endTime,
+                title,
+                room
+              });
+              plannerData[startInfo.dayId].lectures.sort((a, b) => a.start.localeCompare(b.start));
+              count++;
+            }
+          }
+        }
+      });
+
+      return count;
+    }
+
+    function openPasteScheduleModal() {
+      document.getElementById('paste-schedule-input').value = '';
+      openSheet('paste-schedule-modal');
+    }
+
+    function closePasteScheduleModal() {
+      closeSheet('paste-schedule-modal');
+    }
+
+    async function pasteFromClipboardToSchedule() {
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const clipText = await navigator.clipboard.readText();
+          document.getElementById('paste-schedule-input').value = clipText;
+          showToast('Aus Zwischenablage eingefügt');
+        } else {
+          showToast('Bitte direkt im Textfeld einsetzen');
+        }
+      } catch (e) {
+        showToast('Bitte direkt im Textfeld einsetzen');
+      }
+    }
+
+    function processPastedSchedule() {
+      const rawText = document.getElementById('paste-schedule-input').value.trim();
+      if (!rawText) {
+        showToast('Bitte erst Stundenplan einfügen');
+        return;
+      }
+
+      let importedCount = 0;
+      if (rawText.includes('BEGIN:VEVENT')) {
+        importedCount = parseAndImportICS(rawText);
+      } else {
+        importedCount = parseTUMTextOrCSV(rawText);
+      }
+
+      if (importedCount > 0) {
+        persistData();
+        renderLectures();
+        renderDayTabs();
+        updateTrainHint();
+        closePasteScheduleModal();
+        showToast(`${importedCount} Vorlesungen übernommen`);
+      } else {
+        showToast('Keine Termine im Text erkannt');
+      }
+    }
+
+    function parseTUMTextOrCSV(text) {
+      const dayMap = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+      const shortDeDays = {
+        mo: 'mon', montag: 'mon',
+        di: 'tue', dienstag: 'tue',
+        mi: 'wed', mittwoch: 'wed',
+        do: 'thu', donnerstag: 'thu',
+        fr: 'fri', freitag: 'fri',
+        sa: 'sat', samstag: 'sat',
+        so: 'sun', sonntag: 'sun'
+      };
+
+      const splitCSVLine = (line, delimiter) => {
+        const result = [];
+        let current = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            inQuotes = !inQuotes;
+          } else if (ch === delimiter && !inQuotes) {
+            result.push(current.trim());
+            current = '';
+          } else {
+            current += ch;
+          }
+        }
+        result.push(current.trim());
+        return result;
+      };
+
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let count = 0;
+      let activeDayId = currentDayId;
+
+      const addUniqueLecture = (dId, start, end, title, room) => {
+        const cleanTitle = title.replace(/^"|"$/g, '').trim();
+        const cleanRoom = (room || '').replace(/^"|"$/g, '').trim();
+        if (!cleanTitle || cleanTitle.toLowerCase() === 'titel' || cleanTitle.toLowerCase() === 'betreff') return false;
+
+        const exists = plannerData[dId].lectures.some(
+          l => l.start === start && l.title === cleanTitle
+        );
+        if (!exists) {
+          plannerData[dId].lectures.push({
+            id: Date.now() + Math.floor(Math.random() * 100000),
+            start,
+            end: end || start,
+            title: cleanTitle,
+            room: cleanRoom
+          });
+          plannerData[dId].lectures.sort((a, b) => a.start.localeCompare(b.start));
+          return true;
+        }
+        return false;
+      };
+
+      for (const line of lines) {
+        if (line.startsWith('"') && line.includes('","')) {
+          const cols = splitCSVLine(line, ',');
+          if (cols[0] === 'WOCHENTAG') continue;
+          if (cols[12] === 'kein Ereignistyp') continue;
+
+          const dayKey = shortDeDays[(cols[0] || '').toLowerCase()];
+          const start = (cols[2] || '').padStart(5, '0');
+          const end = (cols[3] || '').padStart(5, '0');
+          const baseTitle = cols[6] || '';
+          const lvArt = cols[7] ? ` (${cols[7]})` : '';
+          const room = cols[9] || '';
+
+          if (dayKey && start.includes(':') && baseTitle) {
+            if (addUniqueLecture(dayKey, start, end, baseTitle + lvArt, room)) {
+              count++;
+            }
+            continue;
+          }
+        }
+
+        const lowerLine = line.toLowerCase();
+        for (const [gName, dId] of Object.entries(shortDeDays)) {
+          if (gName.length > 2 && lowerLine.startsWith(gName)) {
+            activeDayId = dId;
+          }
+        }
+
+        const sep = line.includes(';') ? ';' : (line.includes('\t') ? '\t' : null);
+        if (sep) {
+          const cols = splitCSVLine(line, sep);
+          let foundDate = null;
+          const foundTimes = [];
+          const textCols = [];
+
+          cols.forEach(col => {
+            const dateMatch = col.match(/^(\d{1,2})\.(\d{1,2})\.(\d{2,4})/);
+            const timeMatch = col.match(/^(\d{1,2}:\d{2})/);
+            if (dateMatch && !foundDate) {
+              const year = dateMatch[3].length === 2 ? `20${dateMatch[3]}` : dateMatch[3];
+              const dObj = new Date(Number(year), Number(dateMatch[2]) - 1, Number(dateMatch[1]));
+              if (!isNaN(dObj)) foundDate = dayMap[dObj.getDay()];
+            } else if (timeMatch) {
+              foundTimes.push(timeMatch[1].padStart(5, '0'));
+            } else if (col.length > 1) {
+              textCols.push(col);
+            }
+          });
+
+          if (foundTimes.length >= 1 && textCols.length >= 1) {
+            const targetDay = foundDate || activeDayId;
+            const title = textCols[0];
+            const room = textCols.length > 1 ? textCols[textCols.length - 1] : '';
+            if (addUniqueLecture(targetDay, foundTimes[0], foundTimes[1] || foundTimes[0], title, room)) {
+              count++;
+            }
+            continue;
+          }
+        }
+
+        const timesInLine = line.match(/\b([01]?\d|2[0-3]):[0-5]\d\b/g);
+        if (timesInLine && timesInLine.length >= 1) {
+          const titlePart = line.replace(/\b([01]?\d|2[0-3]):[0-5]\d\b/g, '').replace(/[-–]/g, ' ').trim();
+          if (titlePart.length > 2) {
+            const start = timesInLine[0].padStart(5, '0');
+            const end = (timesInLine[1] || timesInLine[0]).padStart(5, '0');
+            if (addUniqueLecture(activeDayId, start, end, titlePart, '')) {
+              count++;
+            }
+          }
+        }
+      }
+
+      return count;
+    }
+
+    function addLecture(e) {
+      e.preventDefault();
+      const start = document.getElementById('lec-start').value;
+      const end = document.getElementById('lec-end').value;
+      const title = document.getElementById('lec-title').value.trim();
+      const room = document.getElementById('lec-room').value.trim();
+      if (!start || !end || !title) return;
+
+      const day = plannerData[currentDayId];
+      day.lectures.push({
+        id: Date.now(),
+        start,
+        end,
+        title,
+        room
+      });
+      day.lectures.sort((a, b) => a.start.localeCompare(b.start));
+      persistData();
+
+      document.getElementById('lec-title').value = '';
+      document.getElementById('lec-room').value = '';
+      toggleAddLectureForm();
+      renderLectures();
+      renderDayTabs();
+      updateTrainHint();
+      showToast('Vorlesung hinzugefügt');
+    }
+
+    function deleteLecture(id) {
+      const day = plannerData[currentDayId];
+      day.lectures = day.lectures.filter(l => l.id !== id);
+      persistData();
+      renderLectures();
+      renderDayTabs();
+      updateTrainHint();
+    }
+
+    function renderLectures() {
+      const list = document.getElementById('lecture-list');
+      const lectures = plannerData[currentDayId].lectures || [];
+      document.getElementById('lecture-count').textContent = lectures.length;
+
+      if (lectures.length === 0) {
+        list.innerHTML = `
+          <div class="text-center py-10 px-6 text-[#8E8E93] text-[14px]">
+            Keine Vorlesungen an diesem Tag.
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = lectures.map(lec => `
+        <div class="flex items-start justify-between gap-3 px-4 py-3.5">
+          <div class="flex items-start gap-3.5 min-w-0">
+            <div class="w-[46px] shrink-0 pt-0.5 text-right tabular-nums">
+              <div class="text-[14px] font-semibold text-black dark:text-white leading-tight">${escapeHTML(lec.start)}</div>
+              <div class="text-[12px] text-[#8E8E93] leading-tight mt-0.5">${escapeHTML(lec.end)}</div>
+            </div>
+            <div class="w-[2.5px] self-stretch rounded-full bg-[#5856D6] dark:bg-[#6E6CF5] shrink-0 my-0.5"></div>
+            <div class="min-w-0">
+              <p class="text-[15px] font-medium text-black dark:text-white leading-snug">${escapeHTML(lec.title)}</p>
+              ${lec.room ? `<p class="text-[12px] text-[#8E8E93] mt-0.5 truncate">${escapeHTML(lec.room)}</p>` : ''}
+            </div>
+          </div>
+          <button type="button" onclick="deleteLecture(${lec.id})" aria-label="Entfernen" class="ios-tap p-1.5 text-[#8E8E93] hover:text-[#FF3B30] transition shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // ==========================================
+    // 8. ERINNERUNGEN & NOTIZEN
+    // ==========================================
+    function addTodo(e) {
+      e.preventDefault();
+      const time = document.getElementById('todo-time').value;
+      const text = document.getElementById('todo-text').value.trim();
+      if (!text) return;
+
+      const day = plannerData[currentDayId];
+      day.todos.push({
+        id: Date.now(),
+        time,
+        text,
+        done: false
+      });
+      persistData();
+
+      document.getElementById('todo-time').value = '';
+      document.getElementById('todo-text').value = '';
+      renderTodos();
+      renderDayTabs();
+      showToast('Erinnerung hinzugefügt');
+    }
+
+    function toggleTodo(id) {
+      const day = plannerData[currentDayId];
+      const item = day.todos.find(t => t.id === id);
+      if (item) {
+        item.done = !item.done;
+        persistData();
+        renderTodos();
+      }
+    }
+
+    function deleteTodo(id) {
+      const day = plannerData[currentDayId];
+      day.todos = day.todos.filter(t => t.id !== id);
+      persistData();
+      renderTodos();
+      renderDayTabs();
+    }
+
+    function renderTodos() {
+      const list = document.getElementById('todo-list');
+      const todos = plannerData[currentDayId].todos || [];
+      const doneCount = todos.filter(t => t.done).length;
+      document.getElementById('todo-count').textContent = `${doneCount}/${todos.length}`;
+
+      if (todos.length === 0) {
+        list.innerHTML = `
+          <div class="text-center py-7 px-4 text-[#8E8E93] text-[13px]">
+            Keine offenen Erinnerungen.
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = todos.map(todo => `
+        <div class="flex items-center justify-between gap-3 px-4 py-3 transition ${todo.done ? 'opacity-50' : ''}">
+          <button type="button" onclick="toggleTodo(${todo.id})" class="flex items-center gap-3 text-left flex-1 min-w-0">
+            <span class="w-[22px] h-[22px] rounded-full flex items-center justify-center shrink-0 transition ${
+              todo.done
+                ? 'bg-[#5856D6] dark:bg-[#6E6CF5] text-white'
+                : 'border-[1.5px] border-[#5856D6]/35 dark:border-[#8E8CFF]/40'
+            }">
+              ${todo.done ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="text-[15px] ${todo.done ? 'line-through text-[#8E8E93]' : 'text-black dark:text-white'} truncate">
+                ${escapeHTML(todo.text)}
+              </p>
+              ${todo.time ? `<p class="text-[12px] text-[#8E8E93] tabular-nums">${escapeHTML(todo.time)} Uhr</p>` : ''}
+            </div>
+          </button>
+          <button type="button" onclick="deleteTodo(${todo.id})" aria-label="Löschen" class="ios-tap p-1.5 text-[#8E8E93] hover:text-[#FF3B30] transition shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function saveNotes() {
+      plannerData[currentDayId].notes = document.getElementById('day-notes').value;
+      persistData();
+    }
+
+    // ==========================================
+    // 9. TAG KOPIEREN & LEEREN
+    // ==========================================
+    function openCopyDayModal() {
+      const targetMeta = DAYS.find(d => d.id === currentDayId);
+      document.getElementById('copy-target-name').textContent = targetMeta.full;
+
+      const container = document.getElementById('copy-day-options');
+      container.innerHTML = DAYS.filter(d => d.id !== currentDayId).map(d => `
+        <button type="button" onclick="copyFromDay('${d.id}')" class="ios-tap py-2.5 px-3 rounded-full text-[14px] font-medium ios-control text-black dark:text-white">
+          ${d.full}
+        </button>
+      `).join('');
+
+      openSheet('copy-modal');
+    }
+
+    function closeCopyDayModal() {
+      closeSheet('copy-modal');
+    }
+
+    function copyFromDay(sourceDayId) {
+      const source = plannerData[sourceDayId];
+      plannerData[currentDayId] = JSON.parse(JSON.stringify(source));
+      persistData();
+      closeCopyDayModal();
+      loadDayIntoUI();
+      renderDayTabs();
+      const sourceMeta = DAYS.find(d => d.id === sourceDayId);
+      showToast(`Von ${sourceMeta.full} übernommen`);
+    }
+
+    function confirmClearDay() {
+      const targetMeta = DAYS.find(d => d.id === currentDayId);
+      document.getElementById('modal-title').textContent = `${targetMeta.full} leeren?`;
+      document.getElementById('modal-desc').textContent = 'Alle Vorlesungen, Zugzeiten und Erinnerungen für diesen Tag werden zurückgesetzt.';
+      openSheet('confirm-modal');
+
+      document.getElementById('modal-cancel').onclick = () => {
+        closeSheet('confirm-modal');
+      };
+      document.getElementById('modal-confirm').onclick = () => {
+        plannerData[currentDayId] = createEmptyDay();
+        persistData();
+        loadDayIntoUI();
+        renderDayTabs();
+        closeSheet('confirm-modal');
+        showToast(`${targetMeta.full} geleert`);
+      };
+    }
+
+    // ==========================================
+    // 10. SCHLAGZEILEN DES TAGES
+    // ==========================================
+    const NEWS_FEEDS = {
+      tagesschau: 'https://www.tagesschau.de/infoservices/alle-meldungen-100~rss2.xml',
+      heise: 'https://www.heise.de/rss/heise-top-atom.xml',
+      golem: 'https://rss.golem.de/rss.php?feed=RSS2.0'
+    };
+
+    const NEWS_ORDER = ['tagesschau', 'heise', 'golem'];
+
+    function selectNewsSource(sourceKey) {
+      currentNewsSource = sourceKey;
+      const idx = Math.max(0, NEWS_ORDER.indexOf(sourceKey));
+      const pill = document.getElementById('news-seg-pill');
+      if (pill) pill.style.transform = `translateX(${idx * 100}%)`;
+
+      document.querySelectorAll('.news-seg-btn').forEach(btn => {
+        const isActive = btn.dataset.newsSrc === sourceKey;
+        btn.className = isActive
+          ? 'news-seg-btn relative z-10 py-1.5 rounded-full text-[13px] font-semibold transition-colors text-black dark:text-white'
+          : 'news-seg-btn relative z-10 py-1.5 rounded-full text-[13px] font-medium transition-colors text-[#8E8E93]';
+      });
+      loadDailyNews();
+    }
+
+    async function loadDailyNews() {
+      const listEl = document.getElementById('news-list');
+      const rssUrl = NEWS_FEEDS[currentNewsSource] || NEWS_FEEDS.tagesschau;
+
+      listEl.innerHTML = `<div class="text-[13px] text-[#8E8E93] py-10 text-center">Lade Schlagzeilen…</div>`;
+
+      try {
+        const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
+        const res = await fetch(apiUrl);
+        if (!res.ok) throw new Error('Feed Fehler');
+        const data = await res.json();
+        const items = (data.items || []).slice(0, 6);
+
+        if (items.length === 0) throw new Error('Keine Meldungen');
+
+        listEl.innerHTML = items.map(item => {
+          const pubTime = item.pubDate ? item.pubDate.split(' ')[1]?.slice(0, 5) : '';
+          return `
+            <a href="${escapeHTML(item.link)}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-3 px-4 py-3.5 active:bg-black/5 dark:active:bg-white/5 transition group">
+              <div class="min-w-0">
+                <h4 class="text-[15px] font-medium text-black dark:text-white leading-snug line-clamp-2">
+                  ${escapeHTML(item.title)}
+                </h4>
+                ${pubTime ? `<p class="text-[12px] text-[#8E8E93] tabular-nums mt-1">${escapeHTML(pubTime)} Uhr</p>` : ''}
+              </div>
+              <svg class="w-4 h-4 text-[#5856D6]/45 dark:text-[#8E8CFF]/55 group-hover:translate-x-0.5 transition-transform shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </a>
+          `;
+        }).join('');
+      } catch (err) {
+        listEl.innerHTML = `
+          <div class="p-6 text-[13px] text-[#8E8E93] text-center space-y-3">
+            <p>Nachrichten konnten gerade nicht geladen werden.</p>
+            <a href="https://www.tagesschau.de" target="_blank" rel="noopener noreferrer" class="ios-tap inline-block px-4 py-2 rounded-full bg-[#5856D6] dark:bg-[#6E6CF5] text-white font-medium">Zur Tagesschau</a>
+          </div>
+        `;
+      }
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ==========================================
+    // INITIALISIERUNG
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      initTrainConfigUI();
+      renderDayTabs();
+      loadDayIntoUI();
+      switchMainTab('today');
+      selectNewsSource('tagesschau');
+    });
+  </script>
+</body>
+</html>
